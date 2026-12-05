@@ -1,1275 +1,209 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MeteoCasa 🌤️ Registro Termico & Umidità</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Fredoka (giocoso) & Plus Jakarta Sans (leggibile) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        display: ['Fredoka', 'sans-serif'],
-                        sans: ['Plus Jakarta Sans', 'sans-serif'],
-                    },
-                    animation: {
-                        'spin-slow': 'spin 16s linear infinite',
-                        'float': 'float 4s ease-in-out infinite',
-                        'float-delayed': 'float 5s ease-in-out 2s infinite',
-                        'bounce-soft': 'bounceSoft 2s infinite',
-                        'drip': 'drip 2.5s infinite ease-in',
-                        'pulse-glow': 'pulseGlow 3s infinite',
-                    },
-                    keyframes: {
-                        float: {
-                            '0%, 100%': { transform: 'translateY(0px) translateX(0px)' },
-                            '50%': { transform: 'translateY(-10px) translateX(6px)' },
-                        },
-                        bounceSoft: {
-                            '0%, 100%': { transform: 'translateY(0)' },
-                            '50%': { transform: 'translateY(-6px)' },
-                        },
-                        drip: {
-                            '0%': { transform: 'translateY(-8px) scale(0.8)', opacity: '0' },
-                            '30%': { opacity: '1' },
-                            '85%': { transform: 'translateY(28px) scale(1)', opacity: '0.9' },
-                            '100%': { transform: 'translateY(36px) scale(0.5)', opacity: '0' },
-                        },
-                        pulseGlow: {
-                            '0%, 100%': { opacity: '0.85', transform: 'scale(1)' },
-                            '50%': { opacity: '1', transform: 'scale(1.03)' },
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            transition: background 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        input[type="range"] {
-            -webkit-appearance: none;
-            appearance: none;
-            background: transparent;
-            cursor: pointer;
-        }
-
-        input[type="range"]::-webkit-slider-runnable-track {
-            height: 10px;
-            border-radius: 999px;
-        }
-
-        input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            margin-top: -7px;
-            background-color: #ffffff;
-            height: 24px;
-            width: 24px;
-            border-radius: 50%;
-            border: 4px solid currentColor;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-            transition: transform 0.15s ease, box-shadow 0.15s ease;
-        }
-
-        input[type="range"]::-webkit-slider-thumb:hover {
-            transform: scale(1.18);
-            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
-        }
-
-        input[type="range"]::-webkit-slider-thumb:active {
-            transform: scale(1.05);
-        }
-
-        .glass-card {
-            background: rgba(255, 255, 255, 0.88);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border: 2px solid rgba(255, 255, 255, 0.7);
-        }
-
-        @keyframes popIn {
-            0% { opacity: 0; transform: scale(0.92) translateY(10px); }
-            100% { opacity: 1; transform: scale(1) translateY(0); }
-        }
-        .animate-pop-in {
-            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-        }
-
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: rgba(255, 255, 255, 0.3);
-            border-radius: 10px;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(100, 116, 139, 0.4);
-            border-radius: 10px;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MeteoCasa 📈 Grafici per stanza</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+tailwind.config = { theme: { extend: { fontFamily: { display: ['Fredoka','sans-serif'], sans: ['Plus Jakarta Sans','sans-serif'] } } } }
+</script>
+<style>
+  .glass-card { background: rgba(255,255,255,.88); backdrop-filter: blur(14px); border: 2px solid rgba(255,255,255,.7); }
+  .chart-box { position: relative; height: 300px; }
+</style>
 </head>
-<body id="app-body" class="min-h-screen bg-gradient-to-br from-sky-400 via-cyan-300 to-emerald-300 text-slate-800 font-sans selection:bg-amber-300 selection:text-slate-900 pb-12 overflow-x-hidden">
+<body class="min-h-screen bg-gradient-to-br from-sky-400 via-cyan-300 to-emerald-300 text-slate-800 font-sans pb-12">
 
-    <!-- Elementi decorativi meteo fluttuanti sullo sfondo -->
-    <div id="bg-decorations" class="fixed inset-0 pointer-events-none overflow-hidden z-0">
-        <div class="absolute -top-12 -right-12 w-64 h-64 bg-white/25 rounded-full blur-2xl animate-float"></div>
-        <div class="absolute top-1/3 -left-16 w-72 h-72 bg-yellow-200/25 rounded-full blur-2xl animate-float-delayed"></div>
-        <div class="absolute bottom-10 right-1/4 w-80 h-80 bg-indigo-300/20 rounded-full blur-3xl animate-float"></div>
+<header class="max-w-6xl mx-auto pt-5 px-4 sm:px-6">
+  <div class="glass-card rounded-3xl p-4 sm:px-6 shadow-xl flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-800">📈 Grafici per stanza</h1>
+      <p class="text-xs sm:text-sm text-slate-600 font-medium">Temperatura, umidità, muro e punto di rugiada dal foglio "Archivio Dati"</p>
     </div>
-
-    <!-- Contenitore Toast Notifiche -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 pointer-events-none"></div>
-
-    <!-- Header Principale -->
-    <header class="relative z-10 max-w-6xl mx-auto pt-5 px-4 sm:px-6">
-        <div class="glass-card rounded-3xl p-4 sm:px-6 shadow-xl flex flex-wrap items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-                <div id="header-logo-icon" class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-400 to-orange-500 flex items-center justify-center text-white shadow-lg shadow-orange-500/30 transform transition-transform hover:rotate-12 cursor-pointer" onclick="playSound('magic')">
-                    <i data-lucide="sun-snow" class="w-7 h-7"></i>
-                </div>
-                <div>
-                    <h1 class="font-display text-2xl sm:text-3xl font-bold bg-gradient-to-r from-slate-800 via-indigo-900 to-slate-800 bg-clip-text text-transparent">
-                        MeteoCasa
-                    </h1>
-                    <p class="text-xs sm:text-sm text-slate-600 font-medium">Diario termico, umidità & punto di rugiada</p>
-                </div>
-            </div>
-
-            <div class="flex items-center gap-2 sm:gap-3">
-                <!-- Pulsante Audio On/Off -->
-                <button id="audio-toggle-btn" onclick="toggleAudio()" class="flex items-center gap-2 px-4 py-2.5 rounded-2xl font-display font-semibold text-sm bg-indigo-100 hover:bg-indigo-200 text-indigo-800 transition-all active:scale-95 shadow-sm border border-indigo-200" title="Attiva o disattiva effetti sonori">
-                    <i id="audio-icon" data-lucide="volume-2" class="w-5 h-5 text-indigo-600"></i>
-                    <span id="audio-label" class="hidden sm:inline">Suoni ON</span>
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <!-- Main Grid Layout -->
-    <main class="relative z-10 max-w-6xl mx-auto mt-6 px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-        <!-- COLONNA SINISTRA: Modulo Inserimento Dati -->
-        <section class="lg:col-span-7 space-y-6">
-            <div class="glass-card rounded-3xl p-5 sm:p-7 shadow-xl">
-                <div class="flex items-center justify-between mb-5">
-                    <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-800 flex items-center gap-2.5">
-                        <span class="p-2 rounded-xl bg-amber-100 text-amber-600">
-                            <i data-lucide="thermometer" class="w-5 h-5"></i>
-                        </span>
-                        Nuova Rilevazione
-                    </h2>
-                    <button type="button" onclick="fillDemoExample()" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-800 transition-colors flex items-center gap-1.5" title="Prova con valori di esempio (21,4°C / 55% / 13,7°C)">
-                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                        Esempio rapido
-                    </button>
-                </div>
-
-                <form id="climate-form" onsubmit="handleSaveRecord(event)" class="space-y-5">
-                    
-                    <!-- RIGA 1: DATA E STANZA -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <!-- Campo Data -->
-                        <div class="bg-white/80 p-4 rounded-2xl border border-slate-200/80 shadow-sm">
-                            <label for="input-date" class="block font-display font-semibold text-sm text-slate-700 mb-2 flex items-center justify-between">
-                                <span class="flex items-center gap-1.5">
-                                    <i data-lucide="calendar" class="w-4 h-4 text-sky-500"></i>
-                                    Data
-                                </span>
-                                <button type="button" onclick="setTodayDate()" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-700 transition active:scale-95">
-                                    Oggi
-                                </button>
-                            </label>
-                            <input type="date" id="input-date" required onchange="playSound('pop')"
-                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-sky-400 focus:bg-white focus:outline-none font-semibold text-slate-800 transition">
-                        </div>
-
-                        <!-- Campo Stanza (Tendina + Custom) -->
-                        <div class="bg-white/80 p-4 rounded-2xl border border-slate-200/80 shadow-sm">
-                            <label for="select-room" class="block font-display font-semibold text-sm text-slate-700 mb-2 flex items-center gap-1.5">
-                                <i data-lucide="home" class="w-4 h-4 text-indigo-500"></i>
-                                Stanza / Ambiente
-                            </label>
-                            <div class="relative">
-                                <select id="select-room" onchange="handleRoomChange()"
-                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border-2 border-slate-200 focus:border-indigo-400 focus:bg-white focus:outline-none font-semibold text-slate-800 transition appearance-none cursor-pointer pr-9">
-                                    <option value="Cameretta">🧸 Cameretta</option>
-                                    <option value="Bagno sotto">🚿 Bagno sotto</option>
-                                    <option value="Cucina">🍳 Cucina</option>
-                                    <option value="Bagno sopra">🛁 Bagno sopra</option>
-                                    <option value="Salotto">🛋️ Salotto</option>
-                                    <option value="Camera matrimoniale">🛏️ Camera matrimoniale</option>
-                                    <option value="Esterno">🌳 Esterno</option>
-                                    <option value="CUSTOM">➕ Altra stanza (scrivi nome)...</option>
-                                </select>
-                                <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 absolute right-3 top-3.5 pointer-events-none"></i>
-                            </div>
-                            <!-- Campo stanza personalizzata -->
-                            <div id="custom-room-wrapper" class="hidden mt-2.5 animate-pop-in">
-                                <input type="text" id="input-custom-room" placeholder="Es. Mansarda, Taverna..."
-                                    class="w-full px-3.5 py-2 rounded-xl bg-indigo-50/70 border-2 border-indigo-300 focus:border-indigo-500 focus:bg-white focus:outline-none text-sm font-semibold text-slate-800">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- CAMPO 3: TEMP_CENTRO (°C) -->
-                    <div class="bg-gradient-to-r from-orange-50/90 to-amber-50/90 p-4 sm:p-5 rounded-2xl border-2 border-orange-200/80 shadow-sm transition-all hover:border-orange-300">
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                            <label for="manual-temp-center" class="font-display font-bold text-base text-slate-800 flex items-center gap-2">
-                                <span class="w-8 h-8 rounded-xl bg-orange-500 text-white flex items-center justify-center shadow-sm">
-                                    <i data-lucide="thermometer-sun" class="w-4 h-4"></i>
-                                </span>
-                                <span id="label-temp-center-text">Temp_Centro (°C)</span>
-                            </label>
-
-                            <div class="flex items-center gap-2">
-                                <div class="relative">
-                                    <select id="dropdown-temp-center" onchange="syncFromDropdown('tempCenter')" title="Selezione rapida da tendina"
-                                        class="px-2.5 py-2 rounded-xl bg-white border-2 border-orange-200 text-xs font-bold text-orange-800 focus:outline-none focus:border-orange-500 cursor-pointer">
-                                    </select>
-                                </div>
-
-                                <div class="relative flex items-center">
-                                    <input type="text" inputmode="decimal" id="manual-temp-center" value="21,4"
-                                        oninput="syncFromManual('tempCenter')" onblur="formatManualOnBlur('tempCenter')"
-                                        class="w-24 px-3 py-2 pr-7 rounded-xl bg-white border-2 border-orange-400 focus:border-orange-600 focus:ring-2 focus:ring-orange-200 focus:outline-none font-display font-bold text-lg text-right text-orange-700 shadow-inner">
-                                    <span class="absolute right-2.5 text-xs font-bold text-orange-500 pointer-events-none">°C</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="flex items-center gap-3">
-                            <button type="button" onclick="stepValue('tempCenter', -0.1)" class="w-9 h-9 rounded-xl bg-white hover:bg-orange-100 border border-orange-200 text-orange-700 font-bold flex items-center justify-center shadow-sm active:scale-90 transition" title="-0.1°C">
-                                -
-                            </button>
-                            <input type="range" id="slider-temp-center" min="10" max="30" step="0.1" value="21.4"
-                                oninput="syncFromSlider('tempCenter')"
-                                class="w-full text-orange-500 [&::-webkit-slider-runnable-track]:bg-gradient-to-r [&::-webkit-slider-runnable-track]:from-sky-300 [&::-webkit-slider-runnable-track]:via-amber-300 [&::-webkit-slider-runnable-track]:to-red-500">
-                            <button type="button" onclick="stepValue('tempCenter', 0.1)" class="w-9 h-9 rounded-xl bg-white hover:bg-orange-100 border border-orange-200 text-orange-700 font-bold flex items-center justify-center shadow-sm active:scale-90 transition" title="+0.1°C">
-                                +
-                            </button>
-                        </div>
-                        <div class="flex justify-between text-[11px] font-bold text-slate-400 mt-1 px-11">
-                            <span id="temp-center-min-label">10,0°C (Freddo)</span>
-                            <span id="temp-center-mid-label">20,0°C</span>
-                            <span id="temp-center-max-label">30,0°C (Caldo)</span>
-                        </div>
-                    </div>
-
-                    <!-- CAMPO 4: UMIDITÀ_% -->
-                    <div class="bg-gradient-to-r from-cyan-50/90 to-sky-50/90 p-4 sm:p-5 rounded-2xl border-2 border-cyan-200/80 shadow-sm transition-all hover:border-cyan-300">
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                            <label for="manual-humidity" class="font-display font-bold text-base text-slate-800 flex items-center gap-2">
-                                <span class="w-8 h-8 rounded-xl bg-cyan-500 text-white flex items-center justify-center shadow-sm">
-                                    <i data-lucide="droplets" class="w-4 h-4"></i>
-                                </span>
-                                Umidità_%
-                            </label>
-
-                            <div class="flex items-center gap-2">
-                                <select id="dropdown-humidity" onchange="syncFromDropdown('humidity')" title="Selezione rapida da tendina"
-                                    class="px-2.5 py-2 rounded-xl bg-white border-2 border-cyan-200 text-xs font-bold text-cyan-800 focus:outline-none focus:border-cyan-500 cursor-pointer">
-                                </select>
-
-                                <div class="relative flex items-center">
-                                    <input type="text" inputmode="decimal" id="manual-humidity" value="55"
-                                        oninput="syncFromManual('humidity')" onblur="formatManualOnBlur('humidity')"
-                                        class="w-24 px-3 py-2 pr-7 rounded-xl bg-white border-2 border-cyan-400 focus:border-cyan-600 focus:ring-2 focus:ring-cyan-200 focus:outline-none font-display font-bold text-lg text-right text-cyan-700 shadow-inner">
-                                    <span class="absolute right-2.5 text-xs font-bold text-cyan-500 pointer-events-none">%</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="flex items-center gap-3">
-                            <button type="button" onclick="stepValue('humidity', -1)" class="w-9 h-9 rounded-xl bg-white hover:bg-cyan-100 border border-cyan-200 text-cyan-700 font-bold flex items-center justify-center shadow-sm active:scale-90 transition">
-                                -
-                            </button>
-                            <input type="range" id="slider-humidity" min="15" max="95" step="1" value="55"
-                                oninput="syncFromSlider('humidity')"
-                                class="w-full text-cyan-500 [&::-webkit-slider-runnable-track]:bg-gradient-to-r [&::-webkit-slider-runnable-track]:from-amber-200 [&::-webkit-slider-runnable-track]:via-emerald-300 [&::-webkit-slider-runnable-track]:to-blue-600">
-                            <button type="button" onclick="stepValue('humidity', 1)" class="w-9 h-9 rounded-xl bg-white hover:bg-cyan-100 border border-cyan-200 text-cyan-700 font-bold flex items-center justify-center shadow-sm active:scale-90 transition">
-                                +
-                            </button>
-                        </div>
-                        <div class="flex justify-between text-[11px] font-bold text-slate-400 mt-1 px-11">
-                            <span>15% (Secco)</span>
-                            <span>50% (Ideale)</span>
-                            <span>95% (Umido)</span>
-                        </div>
-                    </div>
-
-                    <!-- CAMPO 5: TEMP_MURO (°C) -->
-                    <div id="temp-wall-card" class="bg-gradient-to-r from-indigo-50/90 to-purple-50/90 p-4 sm:p-5 rounded-2xl border-2 border-indigo-200/80 shadow-sm transition-all hover:border-indigo-300">
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                            <div class="flex items-center gap-2">
-                                <label for="manual-temp-wall" class="font-display font-bold text-base text-slate-800 flex items-center gap-2">
-                                    <span class="w-8 h-8 rounded-xl bg-indigo-500 text-white flex items-center justify-center shadow-sm">
-                                        <i data-lucide="brick-wall" class="w-4 h-4"></i>
-                                    </span>
-                                    <span id="label-temp-wall-text">Temp_Muro (°C)</span>
-                                </label>
-                                <button type="button" id="toggle-wall-btn" onclick="toggleWallMeasurement()"
-                                    class="hidden text-xs font-bold px-2.5 py-1 rounded-xl bg-indigo-200/80 hover:bg-indigo-300 text-indigo-900 transition active:scale-95">
-                                    Disattiva (N/D)
-                                </button>
-                            </div>
-
-                            <div id="temp-wall-inputs" class="flex items-center gap-2">
-                                <select id="dropdown-temp-wall" onchange="syncFromDropdown('tempWall')" title="Selezione rapida da tendina"
-                                    class="px-2.5 py-2 rounded-xl bg-white border-2 border-indigo-200 text-xs font-bold text-indigo-800 focus:outline-none focus:border-indigo-500 cursor-pointer">
-                                </select>
-
-                                <div class="relative flex items-center">
-                                    <input type="text" inputmode="decimal" id="manual-temp-wall" value="13,7"
-                                        oninput="syncFromManual('tempWall')" onblur="formatManualOnBlur('tempWall')"
-                                        class="w-24 px-3 py-2 pr-7 rounded-xl bg-white border-2 border-indigo-400 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 focus:outline-none font-display font-bold text-lg text-right text-indigo-700 shadow-inner">
-                                    <span class="absolute right-2.5 text-xs font-bold text-indigo-500 pointer-events-none">°C</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div id="temp-wall-slider-container">
-                            <div class="flex items-center gap-3">
-                                <button type="button" onclick="stepValue('tempWall', -0.1)" class="w-9 h-9 rounded-xl bg-white hover:bg-indigo-100 border border-indigo-200 text-indigo-700 font-bold flex items-center justify-center shadow-sm active:scale-90 transition">
-                                    -
-                                </button>
-                                <input type="range" id="slider-temp-wall" min="10" max="30" step="0.1" value="13.7"
-                                    oninput="syncFromSlider('tempWall')"
-                                    class="w-full text-indigo-500 [&::-webkit-slider-runnable-track]:bg-gradient-to-r [&::-webkit-slider-runnable-track]:from-blue-400 [&::-webkit-slider-runnable-track]:via-indigo-300 [&::-webkit-slider-runnable-track]:to-pink-400">
-                                <button type="button" onclick="stepValue('tempWall', 0.1)" class="w-9 h-9 rounded-xl bg-white hover:bg-indigo-100 border border-indigo-200 text-indigo-700 font-bold flex items-center justify-center shadow-sm active:scale-90 transition">
-                                    +
-                                </button>
-                            </div>
-                            <div class="flex justify-between text-[11px] font-bold text-slate-400 mt-1 px-11">
-                                <span id="temp-wall-min-label">10,0°C (Parete fredda)</span>
-                                <span id="temp-wall-mid-label">20,0°C</span>
-                                <span id="temp-wall-max-label">30,0°C</span>
-                            </div>
-                        </div>
-
-                        <div id="temp-wall-disabled-note" class="hidden text-xs font-medium text-indigo-800 bg-white/70 rounded-xl p-3 border border-indigo-200/80">
-                            🌳 Per <strong>Esterno</strong> la temperatura del muro è disattivata (verrà registrata come <strong>N/D</strong>). Clicca su <em>"Attiva misura"</em> se vuoi misurare una parete esterna.
-                        </div>
-                    </div>
-
-                    <!-- Bottone Salva -->
-                    <button type="submit" id="save-record-btn"
-                        class="w-full py-4 px-6 rounded-2xl font-display font-bold text-lg text-white bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-600 hover:from-emerald-400 hover:to-cyan-500 shadow-lg shadow-teal-500/30 hover:shadow-xl transform transition-all active:scale-[0.98] flex items-center justify-center gap-3 cursor-pointer">
-                        <i data-lucide="cloud-upload" class="w-6 h-6"></i>
-                        <span id="save-btn-text">Invia a Fogli Google</span>
-                    </button>
-                </form>
-            </div>
-        </section>
-
-        <!-- COLONNA DESTRA: Stazione Meteo Live & Analisi Rugiada -->
-        <section class="lg:col-span-5 space-y-6">
-            <div id="weather-card" class="rounded-3xl p-6 shadow-2xl text-white transition-all duration-700 bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-600 relative overflow-hidden border-2 border-white/40">
-                
-                <div class="flex items-start justify-between gap-4 relative z-10">
-                    <div>
-                        <span id="weather-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/25 backdrop-blur-md text-xs font-bold uppercase tracking-wider mb-2">
-                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                            Stazione Meteo Interna
-                        </span>
-                        <h3 id="weather-title" class="font-display text-2xl sm:text-3xl font-bold leading-tight">
-                            Clima Confortevole
-                        </h3>
-                        <p id="weather-subtitle" class="text-white/90 text-sm mt-1 font-medium">
-                            Equilibrio termico ottimale nella stanza.
-                        </p>
-                    </div>
-
-                    <div id="weather-svg-container" class="w-24 h-24 shrink-0 flex items-center justify-center bg-white/15 rounded-3xl backdrop-blur-sm p-2 shadow-inner">
-                    </div>
-                </div>
-
-                <!-- Riepilogo Numerico Live -->
-                <div class="grid grid-cols-3 gap-2.5 mt-6 relative z-10">
-                    <div class="bg-black/15 backdrop-blur-md rounded-2xl p-3 text-center border border-white/15">
-                        <span id="live-center-label" class="block text-[11px] uppercase tracking-wider text-white/80 font-semibold">Centro</span>
-                        <span id="live-center-display" class="font-display text-xl font-bold">21,4°</span>
-                    </div>
-                    <div class="bg-black/15 backdrop-blur-md rounded-2xl p-3 text-center border border-white/15">
-                        <span class="block text-[11px] uppercase tracking-wider text-white/80 font-semibold">Umidità</span>
-                        <span id="live-humidity-display" class="font-display text-xl font-bold">55%</span>
-                    </div>
-                    <div class="bg-black/15 backdrop-blur-md rounded-2xl p-3 text-center border border-white/15">
-                        <span class="block text-[11px] uppercase tracking-wider text-white/80 font-semibold">Muro</span>
-                        <span id="live-wall-display" class="font-display text-xl font-bold">13,7°</span>
-                    </div>
-                </div>
-
-                <!-- Analisi Punto di Rugiada -->
-                <div class="mt-5 bg-white/95 text-slate-800 rounded-2xl p-4 shadow-lg relative z-10">
-                    <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
-                        <div>
-                            <span class="text-xs font-bold text-slate-500 uppercase flex items-center gap-1">
-                                <i data-lucide="droplet" class="w-3.5 h-3.5 text-cyan-500"></i>
-                                Punto di Rugiada
-                            </span>
-                            <span id="dew-point-value" class="font-display text-2xl font-bold text-slate-800">12,0°C</span>
-                        </div>
-                        <div class="text-right">
-                            <span id="temp-diff-label" class="text-xs font-bold text-slate-500 uppercase flex items-center justify-end gap-1">
-                                <i data-lucide="arrow-left-right" class="w-3.5 h-3.5 text-indigo-500"></i>
-                                Scarto Aria/Muro
-                            </span>
-                            <span id="temp-diff-value" class="font-display text-2xl font-bold text-indigo-600">7,7°C</span>
-                        </div>
-                    </div>
-
-                    <div id="condensation-alert-box" class="rounded-xl p-3 bg-emerald-50 border border-emerald-200 flex items-start gap-2.5 transition-colors">
-                        <i id="condensation-icon" data-lucide="shield-check" class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5"></i>
-                        <div class="text-xs leading-relaxed">
-                            <strong id="condensation-status-title" class="block font-bold text-emerald-900 text-sm">Muro asciutto e sicuro</strong>
-                            <span id="condensation-status-desc" class="text-emerald-700">La parete (13,7°C) è più calda del punto di rugiada (12,0°C). Nessuna condensa prevista.</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Mini Card Consigli -->
-            <div class="glass-card rounded-3xl p-5 shadow-lg">
-                <h4 class="font-display font-bold text-slate-800 text-base mb-2 flex items-center gap-2">
-                    <i data-lucide="lightbulb" class="w-4 h-4 text-amber-500"></i>
-                    Come funziona l'analisi?
-                </h4>
-                <p class="text-xs text-slate-600 leading-relaxed">
-                    Confrontiamo la <strong>Temp_Muro</strong> con il <strong>Punto di Rugiada</strong> calcolato da Temp_Centro e Umidità_%. Se la temperatura del muro scende vicino o sotto il punto di rugiada, l'umidità dell'aria condensa sulla parete favorendo la muffa!
-                </p>
-            </div>
-        </section>
-    </main>
-
-    <script>
-        // ==========================================
-        // 1. MOTORE AUDIO WEB AUDIO API
-        // ==========================================
-        let audioEnabled = true;
-        let audioCtx = null;
-
-        function initAudio() {
-            if (!audioCtx) {
-                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                if (AudioContextClass) {
-                    audioCtx = new AudioContextClass();
-                }
-            }
-            if (audioCtx && audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
-        }
-
-        function toggleAudio() {
-            audioEnabled = !audioEnabled;
-            const btn = document.getElementById('audio-toggle-btn');
-            const icon = document.getElementById('audio-icon');
-            const label = document.getElementById('audio-label');
-
-            if (audioEnabled) {
-                initAudio();
-                playSound('pop');
-                btn.className = "flex items-center gap-2 px-4 py-2.5 rounded-2xl font-display font-semibold text-sm bg-indigo-100 hover:bg-indigo-200 text-indigo-800 transition-all active:scale-95 shadow-sm border border-indigo-200";
-                icon.setAttribute('data-lucide', 'volume-2');
-                label.textContent = "Suoni ON";
-                showToast("Effetti sonori attivati! 🔊", "info");
-            } else {
-                btn.className = "flex items-center gap-2 px-4 py-2.5 rounded-2xl font-display font-semibold text-sm bg-slate-200 hover:bg-slate-300 text-slate-600 transition-all active:scale-95 shadow-sm border border-slate-300";
-                icon.setAttribute('data-lucide', 'volume-x');
-                label.textContent = "Suoni OFF";
-            }
-            lucide.createIcons();
-        }
-
-        let lastTickTime = 0;
-
-        function playSound(type) {
-            if (!audioEnabled) return;
-            try {
-                initAudio();
-                if (!audioCtx) return;
-
-                const now = audioCtx.currentTime;
-
-                if (type === 'tick') {
-                    if (now - lastTickTime < 0.055) return;
-                    lastTickTime = now;
-
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(620, now);
-                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.03);
-
-                    gain.gain.setValueAtTime(0.06, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
-
-                    osc.connect(gain);
-                    gain.connect(audioCtx.destination);
-                    osc.start(now);
-                    osc.stop(now + 0.035);
-                } 
-                else if (type === 'pop') {
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(360, now);
-                    osc.frequency.exponentialRampToValueAtTime(720, now + 0.09);
-
-                    gain.gain.setValueAtTime(0.14, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
-
-                    osc.connect(gain);
-                    gain.connect(audioCtx.destination);
-                    osc.start(now);
-                    osc.stop(now + 0.11);
-                } 
-                else if (type === 'save') {
-                    const notes = [523.25, 659.25, 783.99, 1046.50];
-                    notes.forEach((freq, idx) => {
-                        const osc = audioCtx.createOscillator();
-                        const gain = audioCtx.createGain();
-                        osc.type = 'sine';
-                        const startTime = now + idx * 0.065;
-                        osc.frequency.setValueAtTime(freq, startTime);
-
-                        gain.gain.setValueAtTime(0.15, startTime);
-                        gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.25);
-
-                        osc.connect(gain);
-                        gain.connect(audioCtx.destination);
-                        osc.start(startTime);
-                        osc.stop(startTime + 0.26);
-                    });
-                } 
-                else if (type === 'alert_condensation') {
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(580, now);
-                    osc.frequency.exponentialRampToValueAtTime(320, now + 0.14);
-                    osc.frequency.exponentialRampToValueAtTime(650, now + 0.26);
-
-                    gain.gain.setValueAtTime(0.14, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-
-                    osc.connect(gain);
-                    gain.connect(audioCtx.destination);
-                    osc.start(now);
-                    osc.stop(now + 0.3);
-                }
-                else if (type === 'delete') {
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(440, now);
-                    osc.frequency.exponentialRampToValueAtTime(190, now + 0.18);
-
-                    gain.gain.setValueAtTime(0.13, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
-
-                    osc.connect(gain);
-                    gain.connect(audioCtx.destination);
-                    osc.start(now);
-                    osc.stop(now + 0.2);
-                }
-                else if (type === 'magic') {
-                    [880, 1108.73, 1318.51, 1760].forEach((f, i) => {
-                        const osc = audioCtx.createOscillator();
-                        const gain = audioCtx.createGain();
-                        osc.type = 'sine';
-                        osc.frequency.setValueAtTime(f, now + i * 0.045);
-                        gain.gain.setValueAtTime(0.09, now + i * 0.045);
-                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.045 + 0.2);
-                        osc.connect(gain);
-                        gain.connect(audioCtx.destination);
-                        osc.start(now + i * 0.045);
-                        osc.stop(now + i * 0.045 + 0.21);
-                    });
-                }
-            } catch (e) {
-                console.warn("Audio non disponibile:", e);
-            }
-        }
-
-        // ==========================================
-        // 2. STATO DELL'APPLICAZIONE & LINK GOOGLE
-        // ==========================================
-        const GOOGLE_SHEETS_URL = 'https://script.google.com/macros/s/AKfycbwP2ZDYo5T3s3wMgRXa_pVuJMj1DaqWVwYbcIoPJnrFxY6Ge_1WeqkeGHPOA1at-l4/exec';
-
-        let state = {
-            tempCenter: 21.4,
-            humidity: 55,
-            tempWall: 13.7,
-            isOutdoor: false,
-            wallEnabled: true
-        };
-
-        let currentWeatherKey = '';
-
-        // ==========================================
-        // 3. HELPER NUMERICI & FORMATTAZIONE ITALIANA
-        // ==========================================
-        function formatItalianNumber(num, decimals = 1) {
-            if (num === null || num === undefined || isNaN(num)) return '';
-            return Number(num).toFixed(decimals).replace('.', ',');
-        }
-
-        function parseDecimalInput(str) {
-            if (typeof str === 'number') return str;
-            if (!str) return NaN;
-            const cleaned = String(str).trim().replace(',', '.');
-            return parseFloat(cleaned);
-        }
-
-        function clamp(val, min, max) {
-            return Math.min(Math.max(val, min), max);
-        }
-
-        function getTempRange() {
-            return state.isOutdoor ? { min: -5, max: 40 } : { min: 10, max: 30 };
-        }
-
-        // Formula di Magnus-Tetens per il Punto di Rugiada
-        function calculateDewPoint(tempC, relHumidity) {
-            const a = 17.27;
-            const b = 237.7;
-            const rh = Math.max(1, Math.min(100, relHumidity));
-            const alpha = ((a * tempC) / (b + tempC)) + Math.log(rh / 100.0);
-            const dewPoint = (b * alpha) / (a - alpha);
-            return Math.round(dewPoint * 10) / 10;
-        }
-
-        // ==========================================
-        // 4. POPOLAMENTO TENDINE & SINCRONIZZAZIONE INPUT
-        // ==========================================
-        function populateDropdowns() {
-            const range = getTempRange();
-            const tcSelect = document.getElementById('dropdown-temp-center');
-            const twSelect = document.getElementById('dropdown-temp-wall');
-            const humSelect = document.getElementById('dropdown-humidity');
-
-            if (tcSelect && twSelect) {
-                tcSelect.innerHTML = '<option value="">Tendina...</option>';
-                twSelect.innerHTML = '<option value="">Tendina...</option>';
-
-                for (let t = range.min; t <= range.max + 0.001; t += 0.5) {
-                    const val = Math.round(t * 10) / 10;
-                    const label = formatItalianNumber(val, 1) + ' °C';
-
-                    const opt1 = document.createElement('option');
-                    opt1.value = val;
-                    opt1.textContent = label;
-                    tcSelect.appendChild(opt1);
-
-                    const opt2 = document.createElement('option');
-                    opt2.value = val;
-                    opt2.textContent = label;
-                    twSelect.appendChild(opt2);
-                }
-            }
-
-            if (humSelect) {
-                humSelect.innerHTML = '<option value="">Tendina...</option>';
-                for (let h = 15; h <= 95; h += 5) {
-                    const opt = document.createElement('option');
-                    opt.value = h;
-                    opt.textContent = h + ' %';
-                    humSelect.appendChild(opt);
-                }
-            }
-        }
-
-        function setTodayDate() {
-            const dateInput = document.getElementById('input-date');
-            if (!dateInput) return;
-            const now = new Date();
-            const yyyy = now.getFullYear();
-            const mm = String(now.getMonth() + 1).padStart(2, '0');
-            const dd = String(now.getDate()).padStart(2, '0');
-            dateInput.value = `${yyyy}-${mm}-${dd}`;
-            playSound('pop');
-        }
-
-        function handleRoomChange() {
-            const select = document.getElementById('select-room');
-            const customWrapper = document.getElementById('custom-room-wrapper');
-            const isCustom = select.value === 'CUSTOM';
-            const wasOutdoor = state.isOutdoor;
-            state.isOutdoor = select.value === 'Esterno';
-
-            playSound('pop');
-
-            if (isCustom) {
-                customWrapper.classList.remove('hidden');
-                document.getElementById('input-custom-room').focus();
-            } else {
-                customWrapper.classList.add('hidden');
-            }
-
-            if (wasOutdoor !== state.isOutdoor) {
-                applyEnvironmentMode();
-            } else {
-                updateWeatherStation();
-            }
-        }
-
-        function applyEnvironmentMode() {
-            const range = getTempRange();
-            const tcSlider = document.getElementById('slider-temp-center');
-            const twSlider = document.getElementById('slider-temp-wall');
-
-            tcSlider.min = range.min;
-            tcSlider.max = range.max;
-            twSlider.min = range.min;
-            twSlider.max = range.max;
-
-            document.getElementById('label-temp-center-text').textContent = state.isOutdoor ? 'Temp_Esterna (°C)' : 'Temp_Centro (°C)';
-            document.getElementById('temp-center-min-label').textContent = state.isOutdoor ? '-5,0°C (Gelo)' : '10,0°C (Freddo)';
-            document.getElementById('temp-center-mid-label').textContent = state.isOutdoor ? '17,5°C' : '20,0°C';
-            document.getElementById('temp-center-max-label').textContent = state.isOutdoor ? '40,0°C (Caldo)' : '30,0°C (Caldo)';
-
-            document.getElementById('temp-wall-min-label').textContent = state.isOutdoor ? '-5,0°C' : '10,0°C (Parete fredda)';
-            document.getElementById('temp-wall-mid-label').textContent = state.isOutdoor ? '17,5°C' : '20,0°C';
-            document.getElementById('temp-wall-max-label').textContent = state.isOutdoor ? '40,0°C' : '30,0°C';
-
-            state.tempCenter = clamp(state.tempCenter, range.min, range.max);
-            state.tempWall = clamp(state.tempWall, range.min, range.max);
-
-            const toggleWallBtn = document.getElementById('toggle-wall-btn');
-            if (state.isOutdoor) {
-                state.wallEnabled = false;
-                toggleWallBtn.classList.remove('hidden');
-            } else {
-                state.wallEnabled = true;
-                toggleWallBtn.classList.add('hidden');
-            }
-
-            updateWallUIState();
-            populateDropdowns();
-            syncInputsFromState();
-            updateWeatherStation();
-        }
-
-        function toggleWallMeasurement() {
-            state.wallEnabled = !state.wallEnabled;
-            playSound('pop');
-            updateWallUIState();
-            updateWeatherStation();
-        }
-
-        function updateWallUIState() {
-            const inputsDiv = document.getElementById('temp-wall-inputs');
-            const sliderContainer = document.getElementById('temp-wall-slider-container');
-            const disabledNote = document.getElementById('temp-wall-disabled-note');
-            const toggleBtn = document.getElementById('toggle-wall-btn');
-
-            if (state.wallEnabled) {
-                inputsDiv.classList.remove('hidden');
-                sliderContainer.classList.remove('hidden');
-                disabledNote.classList.add('hidden');
-                toggleBtn.textContent = 'Disattiva (N/D)';
-            } else {
-                inputsDiv.classList.add('hidden');
-                sliderContainer.classList.add('hidden');
-                disabledNote.classList.remove('hidden');
-                toggleBtn.textContent = 'Attiva misura';
-            }
-        }
-
-        function syncInputsFromState() {
-            document.getElementById('manual-temp-center').value = formatItalianNumber(state.tempCenter, 1);
-            document.getElementById('slider-temp-center').value = state.tempCenter;
-
-            document.getElementById('manual-humidity').value = Math.round(state.humidity);
-            document.getElementById('slider-humidity').value = Math.round(state.humidity);
-
-            document.getElementById('manual-temp-wall').value = formatItalianNumber(state.tempWall, 1);
-            document.getElementById('slider-temp-wall').value = state.tempWall;
-        }
-
-        function syncFromSlider(field) {
-            playSound('tick');
-            if (field === 'tempCenter') {
-                state.tempCenter = parseFloat(document.getElementById('slider-temp-center').value);
-                document.getElementById('manual-temp-center').value = formatItalianNumber(state.tempCenter, 1);
-                document.getElementById('dropdown-temp-center').value = '';
-            } else if (field === 'humidity') {
-                state.humidity = parseInt(document.getElementById('slider-humidity').value, 10);
-                document.getElementById('manual-humidity').value = state.humidity;
-                document.getElementById('dropdown-humidity').value = '';
-            } else if (field === 'tempWall') {
-                state.tempWall = parseFloat(document.getElementById('slider-temp-wall').value);
-                document.getElementById('manual-temp-wall').value = formatItalianNumber(state.tempWall, 1);
-                document.getElementById('dropdown-temp-wall').value = '';
-            }
-            updateWeatherStation();
-        }
-
-        function syncFromDropdown(field) {
-            playSound('pop');
-            if (field === 'tempCenter') {
-                const val = parseFloat(document.getElementById('dropdown-temp-center').value);
-                if (!isNaN(val)) {
-                    state.tempCenter = val;
-                    document.getElementById('manual-temp-center').value = formatItalianNumber(val, 1);
-                    document.getElementById('slider-temp-center').value = val;
-                }
-            } else if (field === 'humidity') {
-                const val = parseInt(document.getElementById('dropdown-humidity').value, 10);
-                if (!isNaN(val)) {
-                    state.humidity = val;
-                    document.getElementById('manual-humidity').value = val;
-                    document.getElementById('slider-humidity').value = val;
-                }
-            } else if (field === 'tempWall') {
-                const val = parseFloat(document.getElementById('dropdown-temp-wall').value);
-                if (!isNaN(val)) {
-                    state.tempWall = val;
-                    document.getElementById('manual-temp-wall').value = formatItalianNumber(val, 1);
-                    document.getElementById('slider-temp-wall').value = val;
-                }
-            }
-            updateWeatherStation();
-        }
-
-        function syncFromManual(field) {
-            const range = getTempRange();
-            if (field === 'tempCenter') {
-                const parsed = parseDecimalInput(document.getElementById('manual-temp-center').value);
-                if (!isNaN(parsed)) {
-                    state.tempCenter = Math.round(clamp(parsed, range.min, range.max) * 10) / 10;
-                    document.getElementById('slider-temp-center').value = state.tempCenter;
-                }
-            } else if (field === 'humidity') {
-                const parsed = parseDecimalInput(document.getElementById('manual-humidity').value);
-                if (!isNaN(parsed)) {
-                    state.humidity = Math.round(clamp(parsed, 1, 100));
-                    document.getElementById('slider-humidity').value = clamp(state.humidity, 15, 95);
-                }
-            } else if (field === 'tempWall') {
-                const parsed = parseDecimalInput(document.getElementById('manual-temp-wall').value);
-                if (!isNaN(parsed)) {
-                    state.tempWall = Math.round(clamp(parsed, range.min, range.max) * 10) / 10;
-                    document.getElementById('slider-temp-wall').value = state.tempWall;
-                }
-            }
-            updateWeatherStation();
-        }
-
-        function formatManualOnBlur(field) {
-            const range = getTempRange();
-            if (field === 'tempCenter') {
-                const parsed = parseDecimalInput(document.getElementById('manual-temp-center').value);
-                const valid = isNaN(parsed) ? 21.4 : Math.round(clamp(parsed, range.min, range.max) * 10) / 10;
-                state.tempCenter = valid;
-                document.getElementById('manual-temp-center').value = formatItalianNumber(valid, 1);
-                document.getElementById('slider-temp-center').value = valid;
-            } else if (field === 'humidity') {
-                const parsed = parseDecimalInput(document.getElementById('manual-humidity').value);
-                const valid = isNaN(parsed) ? 55 : Math.round(clamp(parsed, 1, 100));
-                state.humidity = valid;
-                document.getElementById('manual-humidity').value = valid;
-                document.getElementById('slider-humidity').value = clamp(valid, 15, 95);
-            } else if (field === 'tempWall') {
-                const parsed = parseDecimalInput(document.getElementById('manual-temp-wall').value);
-                const valid = isNaN(parsed) ? 13.7 : Math.round(clamp(parsed, range.min, range.max) * 10) / 10;
-                state.tempWall = valid;
-                document.getElementById('manual-temp-wall').value = formatItalianNumber(valid, 1);
-                document.getElementById('slider-temp-wall').value = valid;
-            }
-            updateWeatherStation();
-        }
-
-        function stepValue(field, delta) {
-            playSound('tick');
-            const range = getTempRange();
-            if (field === 'tempCenter') {
-                state.tempCenter = Math.round(clamp(state.tempCenter + delta, range.min, range.max) * 10) / 10;
-                document.getElementById('manual-temp-center').value = formatItalianNumber(state.tempCenter, 1);
-                document.getElementById('slider-temp-center').value = state.tempCenter;
-            } else if (field === 'humidity') {
-                state.humidity = Math.round(clamp(state.humidity + delta, 1, 100));
-                document.getElementById('manual-humidity').value = state.humidity;
-                document.getElementById('slider-humidity').value = clamp(state.humidity, 15, 95);
-            } else if (field === 'tempWall') {
-                state.tempWall = Math.round(clamp(state.tempWall + delta, range.min, range.max) * 10) / 10;
-                document.getElementById('manual-temp-wall').value = formatItalianNumber(state.tempWall, 1);
-                document.getElementById('slider-temp-wall').value = state.tempWall;
-            }
-            updateWeatherStation();
-        }
-
-        function fillDemoExample() {
-            playSound('magic');
-            const range = getTempRange();
-            state.tempCenter = clamp(21.4, range.min, range.max);
-            state.humidity = 55;
-            state.tempWall = clamp(13.7, range.min, range.max);
-            syncInputsFromState();
-            updateWeatherStation();
-            showToast("Valori di esempio caricati: 21,4°C | 55% | 13,7°C ✨", "info");
-        }
-
-        // ==========================================
-        // 5. STAZIONE METEO DINAMICA & ANIMAZIONI SVG
-        // ==========================================
-        function getWeatherSVG(themeKey) {
-            if (themeKey === 'condensation') {
-                return `
-                <svg viewBox="0 0 100 100" class="w-20 h-20 overflow-visible">
-                    <path d="M25 60 H72 A15 15 0 0 0 72 30 A20 20 0 0 0 34 25 A17 17 0 0 0 25 60 Z" fill="#ffffff" opacity="0.95" class="animate-float"/>
-                    <circle cx="38" cy="70" r="4" fill="#38bdf8" class="animate-drip" style="animation-delay: 0s"/>
-                    <circle cx="52" cy="72" r="4.5" fill="#7dd3fc" class="animate-drip" style="animation-delay: 0.7s"/>
-                    <circle cx="66" cy="70" r="4" fill="#38bdf8" class="animate-drip" style="animation-delay: 1.4s"/>
-                </svg>`;
-            }
-            if (themeKey === 'cold') {
-                return `
-                <svg viewBox="0 0 100 100" class="w-20 h-20 overflow-visible">
-                    <g stroke="#ffffff" stroke-width="5" stroke-linecap="round" class="animate-spin-slow" style="transform-origin: 50px 50px">
-                        <line x1="50" y1="15" x2="50" y2="85"/>
-                        <line x1="15" y1="50" x2="85" y2="50"/>
-                        <line x1="25" y1="25" x2="75" y2="75"/>
-                        <line x1="75" y1="25" x2="25" y2="75"/>
-                        <circle cx="50" cy="50" r="10" fill="#bae6fd"/>
-                    </g>
-                </svg>`;
-            }
-            if (themeKey === 'hot' || themeKey === 'dry') {
-                return `
-                <svg viewBox="0 0 100 100" class="w-20 h-20 overflow-visible">
-                    <g class="animate-spin-slow" style="transform-origin: 50px 50px">
-                        <circle cx="50" cy="50" r="22" fill="#fde047"/>
-                        <g stroke="#fef08a" stroke-width="5" stroke-linecap="round">
-                            <line x1="50" y1="10" x2="50" y2="20"/>
-                            <line x1="50" y1="80" x2="50" y2="90"/>
-                            <line x1="10" y1="50" x2="20" y2="50"/>
-                            <line x1="80" y1="50" x2="90" y2="50"/>
-                            <line x1="22" y1="22" x2="29" y2="29"/>
-                            <line x1="71" y1="71" x2="78" y2="78"/>
-                            <line x1="78" y1="22" x2="71" y2="29"/>
-                            <line x1="29" y1="71" x2="22" y2="78"/>
-                        </g>
-                    </g>
-                </svg>`;
-            }
-            if (themeKey === 'humid') {
-                return `
-                <svg viewBox="0 0 100 100" class="w-20 h-20 overflow-visible">
-                    <circle cx="66" cy="34" r="15" fill="#fde047" class="animate-pulse-glow"/>
-                    <path d="M22 68 H72 A15 15 0 0 0 72 38 A20 20 0 0 0 34 33 A17 17 0 0 0 22 68 Z" fill="#ffffff" class="animate-float"/>
-                </svg>`;
-            }
-            return `
-            <svg viewBox="0 0 100 100" class="w-20 h-20 overflow-visible">
-                <circle cx="65" cy="35" r="17" fill="#fde047" class="animate-spin-slow" style="transform-origin: 65px 35px"/>
-                <path d="M22 70 H70 A14 14 0 0 0 70 42 A19 19 0 0 0 34 37 A16 16 0 0 0 22 70 Z" fill="#ffffff" class="animate-float"/>
-            </svg>`;
-        }
-
-        function evaluateClimateStatus(tempCenter, humidity, tempWall, isOutdoor, wallEnabled) {
-            const dewPoint = calculateDewPoint(tempCenter, humidity);
-            const hasWall = wallEnabled && tempWall !== null && !isNaN(tempWall);
-            const wallMargin = hasWall ? Math.round((tempWall - dewPoint) * 10) / 10 : null;
-            const airWallDiff = hasWall ? Math.round((tempCenter - tempWall) * 10) / 10 : null;
-
-            let key = 'ideal';
-            let label = 'Clima Confortevole';
-            let emoji = '🌤️';
-            let subtitle = isOutdoor ? 'Condizioni esterne equilibrate e piacevoli.' : 'Equilibrio termico e igrometrico ottimale.';
-            let cardGradient = 'from-emerald-500 via-teal-500 to-cyan-600';
-            let bodyGradient = 'from-sky-400 via-cyan-300 to-emerald-300';
-            let tableBadge = 'bg-emerald-100 text-emerald-800 border-emerald-200';
-
-            if (hasWall && wallMargin <= 1.5) {
-                key = 'condensation';
-                label = wallMargin <= 0 ? 'Allarme Condensa!' : 'Rischio Condensa';
-                emoji = '💧';
-                subtitle = 'Parete troppo fredda rispetto all’umidità dell’aria!';
-                cardGradient = 'from-blue-700 via-indigo-700 to-slate-800';
-                bodyGradient = 'from-slate-500 via-blue-400 to-indigo-400';
-                tableBadge = 'bg-rose-100 text-rose-800 border-rose-200';
-            } else if (tempCenter < (isOutdoor ? 10 : 18)) {
-                key = 'cold';
-                label = isOutdoor ? 'Clima Esterno Freddo' : 'Ambiente Fresco / Freddo';
-                emoji = '❄️';
-                subtitle = isOutdoor ? 'Temperatura esterna rigida.' : 'Temperatura interna sotto la soglia di comfort.';
-                cardGradient = 'from-cyan-600 via-blue-600 to-indigo-700';
-                bodyGradient = 'from-blue-300 via-sky-300 to-indigo-300';
-                tableBadge = 'bg-sky-100 text-sky-800 border-sky-200';
-            } else if (tempCenter > (isOutdoor ? 28 : 25.5)) {
-                key = 'hot';
-                label = isOutdoor ? 'Esterno Caldo / Soleggiato' : 'Ambiente Caldo';
-                emoji = '☀️';
-                subtitle = 'Temperatura elevata, consigliata ventilazione.';
-                cardGradient = 'from-orange-500 via-amber-500 to-rose-500';
-                bodyGradient = 'from-amber-300 via-orange-300 to-rose-300';
-                tableBadge = 'bg-amber-100 text-amber-800 border-amber-200';
-            } else if (humidity > 65) {
-                key = 'humid';
-                label = 'Aria Umida';
-                emoji = '🌦️';
-                subtitle = 'Umidità relativa alta: arieggia per evitare ristagni.';
-                cardGradient = 'from-teal-600 via-cyan-600 to-blue-600';
-                bodyGradient = 'from-teal-300 via-cyan-300 to-sky-400';
-                tableBadge = 'bg-cyan-100 text-cyan-800 border-cyan-200';
-            } else if (humidity < 35) {
-                key = 'dry';
-                label = 'Aria Secca';
-                emoji = '🏜️';
-                subtitle = 'Umidità bassa, utile umidificare leggermente.';
-                cardGradient = 'from-amber-500 via-yellow-500 to-orange-500';
-                bodyGradient = 'from-yellow-200 via-amber-200 to-orange-300';
-                tableBadge = 'bg-yellow-100 text-yellow-800 border-yellow-200';
-            }
-
-            return {
-                key,
-                label,
-                emoji,
-                subtitle,
-                cardGradient,
-                bodyGradient,
-                tableBadge,
-                dewPoint,
-                hasWall,
-                wallMargin,
-                airWallDiff
-            };
-        }
-
-        function updateWeatherStation() {
-            const analysis = evaluateClimateStatus(
-                state.tempCenter,
-                state.humidity,
-                state.tempWall,
-                state.isOutdoor,
-                state.wallEnabled
-            );
-
-            document.getElementById('weather-badge').innerHTML = `
-                <i data-lucide="${state.isOutdoor ? 'trees' : 'sparkles'}" class="w-3.5 h-3.5"></i>
-                ${state.isOutdoor ? 'Stazione Meteo Esterna' : 'Stazione Meteo Interna'}
-            `;
-            document.getElementById('weather-title').textContent = `${analysis.emoji} ${analysis.label}`;
-            document.getElementById('weather-subtitle').textContent = analysis.subtitle;
-
-            document.getElementById('live-center-label').textContent = state.isOutdoor ? 'Esterno' : 'Centro';
-            document.getElementById('live-center-display').textContent = `${formatItalianNumber(state.tempCenter)}°`;
-            document.getElementById('live-humidity-display').textContent = `${state.humidity}%`;
-            document.getElementById('live-wall-display').textContent = analysis.hasWall ? `${formatItalianNumber(state.tempWall)}°` : 'N/D';
-
-            document.getElementById('dew-point-value').textContent = `${formatItalianNumber(analysis.dewPoint)}°C`;
-
-            const diffLabelEl = document.getElementById('temp-diff-label');
-            const diffValEl = document.getElementById('temp-diff-value');
-            if (analysis.hasWall) {
-                diffLabelEl.innerHTML = `<i data-lucide="arrow-left-right" class="w-3.5 h-3.5 text-indigo-500"></i> Scarto Aria/Muro`;
-                diffValEl.textContent = `${formatItalianNumber(analysis.airWallDiff)}°C`;
-            } else {
-                diffLabelEl.innerHTML = `<i data-lucide="trees" class="w-3.5 h-3.5 text-emerald-500"></i> Modalità`;
-                diffValEl.textContent = 'Esterno';
-            }
-
-            // Aggiorna colori e icona solo se cambia lo stato meteo
-            if (currentWeatherKey !== analysis.key) {
-                if (analysis.key === 'condensation' && currentWeatherKey !== '') {
-                    playSound('alert_condensation');
-                }
-                currentWeatherKey = analysis.key;
-                document.getElementById('weather-card').className = `rounded-3xl p-6 shadow-2xl text-white transition-all duration-700 bg-gradient-to-br ${analysis.cardGradient} relative overflow-hidden border-2 border-white/40`;
-                document.getElementById('app-body').className = `min-h-screen bg-gradient-to-br ${analysis.bodyGradient} text-slate-800 font-sans selection:bg-amber-300 selection:text-slate-900 pb-12 overflow-x-hidden`;
-                document.getElementById('weather-svg-container').innerHTML = getWeatherSVG(analysis.key);
-            }
-
-            // Aggiorna box analisi condensa/rugiada
-            const alertBox = document.getElementById('condensation-alert-box');
-            const alertIcon = document.getElementById('condensation-icon');
-            const alertTitle = document.getElementById('condensation-status-title');
-            const alertDesc = document.getElementById('condensation-status-desc');
-
-            if (!analysis.hasWall) {
-                alertBox.className = "rounded-xl p-3 bg-sky-50 border border-sky-200 flex items-start gap-2.5 transition-colors";
-                alertIcon.setAttribute('data-lucide', 'wind');
-                alertIcon.className = "w-5 h-5 text-sky-600 shrink-0 mt-0.5";
-                alertTitle.className = "block font-bold text-sky-900 text-sm";
-                alertTitle.textContent = "Rilevazione esterna attiva";
-                alertDesc.className = "text-sky-800";
-                alertDesc.textContent = `Il punto di rugiada esterno è ${formatItalianNumber(analysis.dewPoint)}°C. Utile per valutare se arieggiare casa!`;
-            } else if (analysis.wallMargin <= 0) {
-                alertBox.className = "rounded-xl p-3 bg-rose-50 border border-rose-300 flex items-start gap-2.5 transition-colors";
-                alertIcon.setAttribute('data-lucide', 'alert-triangle');
-                alertIcon.className = "w-5 h-5 text-rose-600 shrink-0 mt-0.5";
-                alertTitle.className = "block font-bold text-rose-900 text-sm";
-                alertTitle.textContent = "Condensa attiva sulla parete!";
-                alertDesc.className = "text-rose-800";
-                alertDesc.textContent = `Il muro (${formatItalianNumber(state.tempWall)}°C) è sotto il punto di rugiada (${formatItalianNumber(analysis.dewPoint)}°C). Alto rischio muffa!`;
-            } else if (analysis.wallMargin <= 1.5) {
-                alertBox.className = "rounded-xl p-3 bg-amber-50 border border-amber-300 flex items-start gap-2.5 transition-colors";
-                alertIcon.setAttribute('data-lucide', 'alert-circle');
-                alertIcon.className = "w-5 h-5 text-amber-600 shrink-0 mt-0.5";
-                alertTitle.className = "block font-bold text-amber-900 text-sm";
-                alertTitle.textContent = "Attenzione: margine ridotto";
-                alertDesc.className = "text-amber-800";
-                alertDesc.textContent = `La parete dista solo +${formatItalianNumber(analysis.wallMargin)}°C dal punto di rugiada (${formatItalianNumber(analysis.dewPoint)}°C).`;
-            } else {
-                alertBox.className = "rounded-xl p-3 bg-emerald-50 border border-emerald-200 flex items-start gap-2.5 transition-colors";
-                alertIcon.setAttribute('data-lucide', 'shield-check');
-                alertIcon.className = "w-5 h-5 text-emerald-600 shrink-0 mt-0.5";
-                alertTitle.className = "block font-bold text-emerald-900 text-sm";
-                alertTitle.textContent = "Muro asciutto e sicuro";
-                alertDesc.className = "text-emerald-700";
-                alertDesc.textContent = `La parete (${formatItalianNumber(state.tempWall)}°C) è +${formatItalianNumber(analysis.wallMargin)}°C sopra il punto di rugiada (${formatItalianNumber(analysis.dewPoint)}°C).`;
-            }
-
-            lucide.createIcons();
-        }
-
-        // ==========================================
-        // 6. INVIO DIRETTO A GOOGLE SHEETS ("Archivio Dati")
-        // ==========================================
-        async function sendPayloadToGoogleSheets(recordObj) {
-            try {
-                const payload = [{
-                    date: recordObj.date,
-                    room: recordObj.room,
-                    tempCenter: recordObj.tempCenter,
-                    humidity: recordObj.humidity,
-                    tempWall: recordObj.tempWall === null ? 'N/D' : recordObj.tempWall
-                }];
-
-                const antiCacheUrl = `${GOOGLE_SHEETS_URL}?t=${Date.now()}`;
-
-                await fetch(antiCacheUrl, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    cache: 'no-store',
-                    headers: {
-                        'Content-Type': 'text/plain;charset=utf-8'
-                    },
-                    body: JSON.stringify(payload)
-                });
-                return true;
-            } catch (err) {
-                console.error("Errore invio a Google Sheets:", err);
-                return false;
-            }
-        }
-
-        async function handleSaveRecord(event) {
-            event.preventDefault();
-
-            const btn = document.getElementById('save-record-btn');
-            const btnText = document.getElementById('save-btn-text');
-            if (btn.disabled) return;
-
-            const dateVal = document.getElementById('input-date').value;
-            const roomSelect = document.getElementById('select-room').value;
-            let roomName = roomSelect;
-
-            if (roomSelect === 'CUSTOM') {
-                const customVal = document.getElementById('input-custom-room').value.trim();
-                if (!customVal) {
-                    playSound('alert_condensation');
-                    showToast("Scrivi il nome della stanza personalizzata!", "warning");
-                    document.getElementById('input-custom-room').focus();
-                    return;
-                }
-                roomName = customVal;
-            }
-
-            formatManualOnBlur('tempCenter');
-            formatManualOnBlur('humidity');
-            if (state.wallEnabled) {
-                formatManualOnBlur('tempWall');
-            }
-
-            const savedWallTemp = state.wallEnabled ? state.tempWall : null;
-
-            const recordToSend = {
-                date: dateVal,
-                room: roomName,
-                tempCenter: state.tempCenter,
-                humidity: state.humidity,
-                tempWall: savedWallTemp
-            };
-
-            btn.disabled = true;
-            btnText.textContent = "Invio in corso...";
-
-            const sent = await sendPayloadToGoogleSheets(recordToSend);
-
-            btn.disabled = false;
-            btnText.textContent = "Invia a Fogli Google";
-
-            if (sent) {
-                playSound('save');
-                showToast(`Inviato ad "Archivio Dati": ${roomName} (${formatItalianNumber(state.tempCenter)}°C, ${state.humidity}%) ☁️✅`, "success");
-            } else {
-                playSound('alert_condensation');
-                showToast("Errore di rete durante l'invio a Google Fogli.", "error");
-            }
-        }
-
-        function escapeHTML(str) {
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
-        }
-
-        // ==========================================
-        // 7. NOTIFICHE TOAST
-        // ==========================================
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            if (!container) return;
-
-            const colors = {
-                success: 'bg-emerald-600 text-white border-emerald-400',
-                warning: 'bg-amber-500 text-white border-amber-300',
-                error: 'bg-rose-600 text-white border-rose-400',
-                info: 'bg-slate-800 text-white border-slate-600'
-            };
-
-            const toast = document.createElement('div');
-            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border font-semibold text-xs sm:text-sm flex items-center justify-between gap-3 animate-pop-in ${colors[type] || colors.info}`;
-            toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
-            container.appendChild(toast);
-
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transform = 'translateY(8px)';
-                toast.style.transition = 'all 0.25s ease';
-                setTimeout(() => toast.remove(), 260);
-            }, 3400);
-        }
-
-        // ==========================================
-        // 8. INIZIALIZZAZIONE AL CARICAMENTO PAGINA
-        // ==========================================
-        window.addEventListener('DOMContentLoaded', () => {
-            setTodayDate();
-            populateDropdowns();
-            syncInputsFromState();
-            updateWeatherStation();
-            lucide.createIcons();
-        });
-    </script>
+    <div class="flex gap-2">
+      <!-- Cambia "index.html" con il nome del file della tua app principale -->
+      <a href="index.html" class="px-4 py-2.5 rounded-2xl font-display font-semibold text-sm bg-indigo-100 hover:bg-indigo-200 text-indigo-800 border border-indigo-200">← Inserimento dati</a>
+      <button id="reload-btn" class="px-4 py-2.5 rounded-2xl font-display font-semibold text-sm bg-emerald-500 hover:bg-emerald-400 text-white shadow">🔄 Aggiorna</button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-6xl mx-auto mt-6 px-4 sm:px-6 space-y-6">
+  <div class="glass-card rounded-3xl p-4 shadow-xl">
+    <div class="flex flex-wrap items-center gap-3">
+      <span class="font-display font-semibold text-sm">Stanza:</span>
+      <div id="room-chips" class="flex flex-wrap gap-2"></div>
+      <div class="ml-auto flex items-center gap-2 text-sm">
+        <label for="range-select" class="font-semibold">Periodo</label>
+        <select id="range-select" class="px-3 py-2 rounded-xl bg-white border-2 border-slate-200 font-semibold">
+          <option value="0">Tutto</option>
+          <option value="7">Ultimi 7 giorni</option>
+          <option value="30">Ultimi 30 giorni</option>
+          <option value="90">Ultimi 90 giorni</option>
+        </select>
+      </div>
+    </div>
+    <p id="status" class="mt-3 text-xs font-semibold text-slate-600">Caricamento dati…</p>
+  </div>
+
+  <div id="charts" class="grid grid-cols-1 lg:grid-cols-2 gap-6"></div>
+</main>
+
+<script>
+const GOOGLE_SHEETS_URL = 'https://script.google.com/macros/s/AKfycbwP2ZDYo5T3s3wMgRXa_pVuJMj1DaqWVwYbcIoPJnrFxY6Ge_1WeqkeGHPOA1at-l4/exec';
+
+let allRows = [];
+let selectedRoom = 'TUTTE';
+let charts = [];
+
+function dewPoint(t, rh) {
+  const a = 17.27, b = 237.7;
+  const alpha = (a * t) / (b + t) + Math.log(Math.max(1, Math.min(100, rh)) / 100);
+  return Math.round((b * alpha) / (a - alpha) * 10) / 10;
+}
+
+function num(v) {
+  if (v === null || v === undefined || v === '' || v === 'N/D') return null;
+  const n = parseFloat(String(v).replace(',', '.'));
+  return isNaN(n) ? null : n;
+}
+
+// Accetta "GG/MM/AAAA", "AAAA-MM-GG" oppure data ISO completa (Date serializzata da Apps Script)
+function parseDate(v) {
+  if (!v) return null;
+  const s = String(v).trim();
+  let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (m) return new Date(+m[3], +m[2] - 1, +m[1]);
+  m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+  const d = new Date(s);
+  if (isNaN(d)) return null;
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+}
+
+function fmtDate(d) {
+  return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear();
+}
+
+async function loadData() {
+  const status = document.getElementById('status');
+  status.textContent = 'Caricamento dati…';
+  try {
+    const res = await fetch(GOOGLE_SHEETS_URL + '?t=' + Date.now(), { cache: 'no-store' });
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || 'Risposta non valida');
+    allRows = json.rows.slice(1).map(r => ({
+      date: parseDate(r[0]),
+      room: String(r[1] || '').trim(),
+      tc: num(r[2]),
+      hum: num(r[3]),
+      tw: num(r[4])
+    })).filter(r => r.date && r.room && r.tc !== null);
+    allRows.sort((a, b) => a.date - b.date);
+    buildChips();
+    render();
+  } catch (e) {
+    status.textContent = 'Errore nel caricamento: ' + e.message + '. Controlla che lo script sia pubblicato come "Chiunque" e ridistribuito dopo la modifica.';
+  }
+}
+
+function rooms() {
+  return [...new Set(allRows.map(r => r.room))];
+}
+
+function buildChips() {
+  const box = document.getElementById('room-chips');
+  box.innerHTML = '';
+  ['TUTTE', ...rooms()].forEach(name => {
+    const b = document.createElement('button');
+    b.textContent = name === 'TUTTE' ? 'Tutte le stanze' : name;
+    b.className = 'px-3.5 py-1.5 rounded-xl text-sm font-bold border-2 transition ' +
+      (name === selectedRoom ? 'bg-indigo-500 text-white border-indigo-500' : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300');
+    b.onclick = () => { selectedRoom = name; buildChips(); render(); };
+    box.appendChild(b);
+  });
+}
+
+function filteredRows() {
+  const days = +document.getElementById('range-select').value;
+  if (!days) return allRows;
+  const limit = new Date(); limit.setHours(0, 0, 0, 0); limit.setDate(limit.getDate() - days);
+  return allRows.filter(r => r.date >= limit);
+}
+
+function render() {
+  charts.forEach(c => c.destroy());
+  charts = [];
+  const container = document.getElementById('charts');
+  container.innerHTML = '';
+  const rows = filteredRows();
+  const list = selectedRoom === 'TUTTE' ? rooms() : [selectedRoom];
+
+  document.getElementById('status').textContent =
+    rows.length + ' rilevazioni · ' + rooms().length + ' stanze · dati dal foglio "Archivio Dati"';
+
+  list.forEach((room, i) => {
+    const data = rows.filter(r => r.room === room);
+    const card = document.createElement('div');
+    card.className = 'glass-card rounded-3xl p-5 shadow-xl ' + (list.length === 1 ? 'lg:col-span-2' : '');
+    const last = data[data.length - 1];
+    const dp = last && last.hum !== null ? dewPoint(last.tc, last.hum) : null;
+    let badge = '';
+    if (last && last.tw !== null && dp !== null) {
+      const margin = Math.round((last.tw - dp) * 10) / 10;
+      badge = margin <= 0 ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800">💧 Condensa (muro ' + margin.toString().replace('.', ',') + '°C sotto/sopra rugiada)</span>'
+            : margin <= 1.5 ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">⚠️ Margine ridotto (+' + margin.toString().replace('.', ',') + '°C)</span>'
+            : '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">✅ Muro sicuro (+' + margin.toString().replace('.', ',') + '°C)</span>';
+    }
+    card.innerHTML =
+      '<div class="flex flex-wrap items-center justify-between gap-2 mb-3">' +
+        '<h2 class="font-display text-xl font-bold">' + escapeHTML(room) + '</h2>' + badge +
+      '</div>' +
+      (data.length ? '<div class="chart-box"><canvas id="c' + i + '"></canvas></div>' +
+        '<p class="text-xs text-slate-500 mt-2 font-semibold">Ultima rilevazione: ' + fmtDate(last.date) + '</p>'
+        : '<p class="text-sm text-slate-500">Nessun dato nel periodo scelto.</p>');
+    container.appendChild(card);
+    if (data.length) drawChart(document.getElementById('c' + i), data);
+  });
+}
+
+function drawChart(canvas, data) {
+  const labels = data.map(r => fmtDate(r.date));
+  const chart = new Chart(canvas, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Temp_Centro (°C)', data: data.map(r => r.tc), borderColor: '#f97316', backgroundColor: '#f97316', tension: .3, yAxisID: 'y', spanGaps: true },
+        { label: 'Temp_Muro (°C)', data: data.map(r => r.tw), borderColor: '#6366f1', backgroundColor: '#6366f1', tension: .3, yAxisID: 'y', spanGaps: true },
+        { label: 'Punto di rugiada (°C)', data: data.map(r => r.hum !== null ? dewPoint(r.tc, r.hum) : null), borderColor: '#0ea5e9', borderDash: [6, 4], backgroundColor: '#0ea5e9', tension: .3, yAxisID: 'y', spanGaps: true, pointRadius: 2 },
+        { label: 'Umidità (%)', data: data.map(r => r.hum), borderColor: '#14b8a6', backgroundColor: 'rgba(20,184,166,.12)', fill: true, tension: .3, yAxisID: 'y2', spanGaps: true, pointRadius: 2 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { position: 'bottom', labels: { boxWidth: 14, font: { weight: '600' } } } },
+      scales: {
+        y: { title: { display: true, text: '°C' } },
+        y2: { position: 'right', min: 0, max: 100, grid: { drawOnChartArea: false }, title: { display: true, text: '%' } },
+        x: { ticks: { maxRotation: 60, autoSkip: true } }
+      }
+    }
+  });
+  charts.push(chart);
+}
+
+function escapeHTML(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+document.getElementById('range-select').addEventListener('change', render);
+document.getElementById('reload-btn').addEventListener('click', loadData);
+loadData();
+</script>
 </body>
 </html>

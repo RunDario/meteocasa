@@ -3,17 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MeteoCasa 🌤️ Registro Termico & Grafici</title>
+    <title>MeteoCasa 🌤️ Registro Termico & Umidità</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Fredoka & Plus Jakarta Sans -->
+    <!-- Google Fonts: Fredoka (giocoso) & Plus Jakarta Sans (leggibile) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Chart.js per i grafici -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <script>
         tailwind.config = {
@@ -95,18 +93,18 @@
         }
 
         .glass-card {
-            background: rgba(255, 255, 255, 0.90);
+            background: rgba(255, 255, 255, 0.88);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
-            border: 2px solid rgba(255, 255, 255, 0.75);
+            border: 2px solid rgba(255, 255, 255, 0.7);
         }
 
         @keyframes popIn {
-            0% { opacity: 0; transform: scale(0.95) translateY(8px); }
+            0% { opacity: 0; transform: scale(0.92) translateY(10px); }
             100% { opacity: 1; transform: scale(1) translateY(0); }
         }
         .animate-pop-in {
-            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
         }
 
         ::-webkit-scrollbar {
@@ -135,7 +133,7 @@
     <!-- Contenitore Toast Notifiche -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 pointer-events-none"></div>
 
-    <!-- Header Principale con Navigazione tra le 2 Pagine -->
+    <!-- Header Principale -->
     <header class="relative z-10 max-w-6xl mx-auto pt-5 px-4 sm:px-6">
         <div class="glass-card rounded-3xl p-4 sm:px-6 shadow-xl flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-3">
@@ -150,34 +148,18 @@
                 </div>
             </div>
 
-            <!-- Barra Navigazione Pagine + Audio -->
-            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-                <nav class="flex items-center bg-slate-200/80 p-1 rounded-2xl border border-white/80 shadow-inner">
-                    <button id="nav-tab-input" onclick="switchPage('input')"
-                        class="flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl font-display font-bold text-xs sm:text-sm bg-white text-indigo-700 shadow-sm transition-all cursor-pointer">
-                        <i data-lucide="thermometer" class="w-4 h-4"></i>
-                        <span>Rilevazione</span>
-                    </button>
-                    <button id="nav-tab-charts" onclick="switchPage('charts')"
-                        class="flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl font-display font-bold text-xs sm:text-sm text-slate-600 hover:text-slate-900 transition-all cursor-pointer">
-                        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
-                        <span>Grafici Stanze</span>
-                    </button>
-                </nav>
-
+            <div class="flex items-center gap-2 sm:gap-3">
                 <!-- Pulsante Audio On/Off -->
-                <button id="audio-toggle-btn" onclick="toggleAudio()" class="flex items-center gap-2 px-3.5 py-2 rounded-2xl font-display font-semibold text-xs sm:text-sm bg-indigo-100 hover:bg-indigo-200 text-indigo-800 transition-all active:scale-95 shadow-sm border border-indigo-200 cursor-pointer" title="Attiva o disattiva effetti sonori">
-                    <i id="audio-icon" data-lucide="volume-2" class="w-4 h-4 text-indigo-600"></i>
-                    <span id="audio-label" class="hidden md:inline">Suoni ON</span>
+                <button id="audio-toggle-btn" onclick="toggleAudio()" class="flex items-center gap-2 px-4 py-2.5 rounded-2xl font-display font-semibold text-sm bg-indigo-100 hover:bg-indigo-200 text-indigo-800 transition-all active:scale-95 shadow-sm border border-indigo-200" title="Attiva o disattiva effetti sonori">
+                    <i id="audio-icon" data-lucide="volume-2" class="w-5 h-5 text-indigo-600"></i>
+                    <span id="audio-label" class="hidden sm:inline">Suoni ON</span>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- ===================================================================== -->
-    <!-- PAGINA 1: INSERIMENTO RILEVAZIONE                                     -->
-    <!-- ===================================================================== -->
-    <main id="page-input" class="relative z-10 max-w-6xl mx-auto mt-6 px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Main Grid Layout -->
+    <main class="relative z-10 max-w-6xl mx-auto mt-6 px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
 
         <!-- COLONNA SINISTRA: Modulo Inserimento Dati -->
         <section class="lg:col-span-7 space-y-6">
@@ -189,7 +171,7 @@
                         </span>
                         Nuova Rilevazione
                     </h2>
-                    <button type="button" onclick="fillDemoExample()" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-800 transition-colors flex items-center gap-1.5 cursor-pointer" title="Prova con valori di esempio (21,4°C / 55% / 13,7°C)">
+                    <button type="button" onclick="fillDemoExample()" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-800 transition-colors flex items-center gap-1.5" title="Prova con valori di esempio (21,4°C / 55% / 13,7°C)">
                         <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
                         Esempio rapido
                     </button>
@@ -206,7 +188,7 @@
                                     <i data-lucide="calendar" class="w-4 h-4 text-sky-500"></i>
                                     Data
                                 </span>
-                                <button type="button" onclick="setTodayDate()" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-700 transition active:scale-95 cursor-pointer">
+                                <button type="button" onclick="setTodayDate()" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-700 transition active:scale-95">
                                     Oggi
                                 </button>
                             </label>
@@ -269,13 +251,13 @@
                         </div>
 
                         <div class="flex items-center gap-3">
-                            <button type="button" onclick="stepValue('tempCenter', -0.1)" class="w-9 h-9 rounded-xl bg-white hover:bg-orange-100 border border-orange-200 text-orange-700 font-bold flex items-center justify-center shadow-sm active:scale-90 transition cursor-pointer" title="-0.1°C">
+                            <button type="button" onclick="stepValue('tempCenter', -0.1)" class="w-9 h-9 rounded-xl bg-white hover:bg-orange-100 border border-orange-200 text-orange-700 font-bold flex items-center justify-center shadow-sm active:scale-90 transition" title="-0.1°C">
                                 -
                             </button>
                             <input type="range" id="slider-temp-center" min="10" max="30" step="0.1" value="21.4"
                                 oninput="syncFromSlider('tempCenter')"
                                 class="w-full text-orange-500 [&::-webkit-slider-runnable-track]:bg-gradient-to-r [&::-webkit-slider-runnable-track]:from-sky-300 [&::-webkit-slider-runnable-track]:via-amber-300 [&::-webkit-slider-runnable-track]:to-red-500">
-                            <button type="button" onclick="stepValue('tempCenter', 0.1)" class="w-9 h-9 rounded-xl bg-white hover:bg-orange-100 border border-orange-200 text-orange-700 font-bold flex items-center justify-center shadow-sm active:scale-90 transition cursor-pointer" title="+0.1°C">
+                            <button type="button" onclick="stepValue('tempCenter', 0.1)" class="w-9 h-9 rounded-xl bg-white hover:bg-orange-100 border border-orange-200 text-orange-700 font-bold flex items-center justify-center shadow-sm active:scale-90 transition" title="+0.1°C">
                                 +
                             </button>
                         </div>
@@ -311,13 +293,13 @@
                         </div>
 
                         <div class="flex items-center gap-3">
-                            <button type="button" onclick="stepValue('humidity', -1)" class="w-9 h-9 rounded-xl bg-white hover:bg-cyan-100 border border-cyan-200 text-cyan-700 font-bold flex items-center justify-center shadow-sm active:scale-90 transition cursor-pointer">
+                            <button type="button" onclick="stepValue('humidity', -1)" class="w-9 h-9 rounded-xl bg-white hover:bg-cyan-100 border border-cyan-200 text-cyan-700 font-bold flex items-center justify-center shadow-sm active:scale-90 transition">
                                 -
                             </button>
                             <input type="range" id="slider-humidity" min="15" max="95" step="1" value="55"
                                 oninput="syncFromSlider('humidity')"
                                 class="w-full text-cyan-500 [&::-webkit-slider-runnable-track]:bg-gradient-to-r [&::-webkit-slider-runnable-track]:from-amber-200 [&::-webkit-slider-runnable-track]:via-emerald-300 [&::-webkit-slider-runnable-track]:to-blue-600">
-                            <button type="button" onclick="stepValue('humidity', 1)" class="w-9 h-9 rounded-xl bg-white hover:bg-cyan-100 border border-cyan-200 text-cyan-700 font-bold flex items-center justify-center shadow-sm active:scale-90 transition cursor-pointer">
+                            <button type="button" onclick="stepValue('humidity', 1)" class="w-9 h-9 rounded-xl bg-white hover:bg-cyan-100 border border-cyan-200 text-cyan-700 font-bold flex items-center justify-center shadow-sm active:scale-90 transition">
                                 +
                             </button>
                         </div>
@@ -339,7 +321,7 @@
                                     <span id="label-temp-wall-text">Temp_Muro (°C)</span>
                                 </label>
                                 <button type="button" id="toggle-wall-btn" onclick="toggleWallMeasurement()"
-                                    class="hidden text-xs font-bold px-2.5 py-1 rounded-xl bg-indigo-200/80 hover:bg-indigo-300 text-indigo-900 transition active:scale-95 cursor-pointer">
+                                    class="hidden text-xs font-bold px-2.5 py-1 rounded-xl bg-indigo-200/80 hover:bg-indigo-300 text-indigo-900 transition active:scale-95">
                                     Disattiva (N/D)
                                 </button>
                             </div>
@@ -360,13 +342,13 @@
 
                         <div id="temp-wall-slider-container">
                             <div class="flex items-center gap-3">
-                                <button type="button" onclick="stepValue('tempWall', -0.1)" class="w-9 h-9 rounded-xl bg-white hover:bg-indigo-100 border border-indigo-200 text-indigo-700 font-bold flex items-center justify-center shadow-sm active:scale-90 transition cursor-pointer">
+                                <button type="button" onclick="stepValue('tempWall', -0.1)" class="w-9 h-9 rounded-xl bg-white hover:bg-indigo-100 border border-indigo-200 text-indigo-700 font-bold flex items-center justify-center shadow-sm active:scale-90 transition">
                                     -
                                 </button>
                                 <input type="range" id="slider-temp-wall" min="10" max="30" step="0.1" value="13.7"
                                     oninput="syncFromSlider('tempWall')"
                                     class="w-full text-indigo-500 [&::-webkit-slider-runnable-track]:bg-gradient-to-r [&::-webkit-slider-runnable-track]:from-blue-400 [&::-webkit-slider-runnable-track]:via-indigo-300 [&::-webkit-slider-runnable-track]:to-pink-400">
-                                <button type="button" onclick="stepValue('tempWall', 0.1)" class="w-9 h-9 rounded-xl bg-white hover:bg-indigo-100 border border-indigo-200 text-indigo-700 font-bold flex items-center justify-center shadow-sm active:scale-90 transition cursor-pointer">
+                                <button type="button" onclick="stepValue('tempWall', 0.1)" class="w-9 h-9 rounded-xl bg-white hover:bg-indigo-100 border border-indigo-200 text-indigo-700 font-bold flex items-center justify-center shadow-sm active:scale-90 transition">
                                     +
                                 </button>
                             </div>
@@ -472,125 +454,6 @@
         </section>
     </main>
 
-    <!-- ===================================================================== -->
-    <!-- PAGINA 2: DASHBOARD GRAFICI E ANDAMENTO STANZE                        -->
-    <!-- ===================================================================== -->
-    <main id="page-charts" class="hidden relative z-10 max-w-6xl mx-auto mt-6 px-4 sm:px-6 space-y-6 animate-pop-in">
-        
-        <!-- Barra Controlli & Filtri -->
-        <div class="glass-card rounded-3xl p-5 shadow-xl flex flex-wrap items-center justify-between gap-4">
-            <div>
-                <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-800 flex items-center gap-2.5">
-                    <span class="p-2 rounded-xl bg-indigo-100 text-indigo-600">
-                        <i data-lucide="line-chart" class="w-5 h-5"></i>
-                    </span>
-                    Andamento Microclima Stanze
-                </h2>
-                <p id="charts-last-update" class="text-xs text-slate-500 font-medium mt-0.5">
-                    Dati sincronizzati dal foglio Google "Archivio Dati"
-                </p>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2.5">
-                <!-- Selettore Stanza -->
-                <div class="relative">
-                    <select id="chart-room-filter" onchange="renderDashboard()"
-                        class="px-3.5 py-2 rounded-xl bg-white border-2 border-indigo-200 font-bold text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-indigo-500 cursor-pointer pr-8 appearance-none">
-                        <option value="ALL">🏠 Tutte le stanze (Confronto)</option>
-                    </select>
-                    <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 absolute right-2.5 top-2.5 pointer-events-none"></i>
-                </div>
-
-                <!-- Selettore Periodo -->
-                <div class="relative">
-                    <select id="chart-period-filter" onchange="renderDashboard()"
-                        class="px-3.5 py-2 rounded-xl bg-white border-2 border-sky-200 font-bold text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-sky-500 cursor-pointer pr-8 appearance-none">
-                        <option value="15">Ultime 15 rilevazioni</option>
-                        <option value="30" selected>Ultime 30 rilevazioni</option>
-                        <option value="90">Ultime 90 rilevazioni</option>
-                        <option value="ALL">Tutto lo storico</option>
-                    </select>
-                    <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 absolute right-2.5 top-2.5 pointer-events-none"></i>
-                </div>
-
-                <!-- Pulsante Aggiorna -->
-                <button onclick="loadSheetData(true)" id="refresh-charts-btn"
-                    class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-display font-bold text-xs sm:text-sm shadow-md transition active:scale-95 cursor-pointer">
-                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-                    <span>Aggiorna</span>
-                </button>
-            </div>
-        </div>
-
-        <!-- Banner Stato Caricamento / Errore Permessi -->
-        <div id="charts-status-banner" class="hidden glass-card rounded-3xl p-6 text-center shadow-lg"></div>
-
-        <!-- SEZIONE 1: SCHEDE A COLPO D'OCCHIO PER OGNI STANZA -->
-        <section>
-            <div class="flex items-center justify-between mb-3 px-1">
-                <h3 class="font-display font-bold text-base sm:text-lg text-slate-800 flex items-center gap-2">
-                    <span>🏠 Situazione attuale per stanza</span>
-                    <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white/70 text-slate-600">Clicca su una stanza per filtrarla</span>
-                </h3>
-            </div>
-            <div id="rooms-overview-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                <!-- Popolato dinamicamente via JS -->
-            </div>
-        </section>
-
-        <!-- SEZIONE 2: GRAFICI PRINCIPALI -->
-        <section id="charts-grid-container" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            
-            <!-- Grafico 1 (Grande): Temperature & Punto di Rugiada -->
-            <div class="lg:col-span-12 glass-card rounded-3xl p-5 sm:p-6 shadow-xl">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                    <div>
-                        <h3 id="chart-temp-title" class="font-display font-bold text-lg text-slate-800">
-                            🌡️ Andamento Temperature & Punto di Rugiada (°C)
-                        </h3>
-                        <p id="chart-temp-subtitle" class="text-xs text-slate-500">
-                            Confronto tra aria al centro, parete e soglia di rugiada
-                        </p>
-                    </div>
-                </div>
-                <div class="relative h-72 sm:h-80 w-full">
-                    <canvas id="canvas-temp-chart"></canvas>
-                </div>
-            </div>
-
-            <!-- Grafico 2 (Sinistra): Margine Sicurezza Muro - Rugiada -->
-            <div class="lg:col-span-6 glass-card rounded-3xl p-5 sm:p-6 shadow-xl">
-                <div class="mb-4">
-                    <h3 class="font-display font-bold text-lg text-slate-800">
-                        🛡️ Margine Sicurezza Condensa (°C)
-                    </h3>
-                    <p class="text-xs text-slate-500">
-                        Differenza Muro − Rugiada (sotto <strong>3,0 °C</strong> scatta l'allerta)
-                    </p>
-                </div>
-                <div class="relative h-64 w-full">
-                    <canvas id="canvas-margin-chart"></canvas>
-                </div>
-            </div>
-
-            <!-- Grafico 3 (Destra): Andamento Umidità % -->
-            <div class="lg:col-span-6 glass-card rounded-3xl p-5 sm:p-6 shadow-xl">
-                <div class="mb-4">
-                    <h3 class="font-display font-bold text-lg text-slate-800">
-                        💧 Andamento Umidità Relativa (%)
-                    </h3>
-                    <p class="text-xs text-slate-500">
-                        Fascia ideale domestica: <strong>40% – 60%</strong>
-                    </p>
-                </div>
-                <div class="relative h-64 w-full">
-                    <canvas id="canvas-humidity-chart"></canvas>
-                </div>
-            </div>
-
-        </section>
-    </main>
-
     <script>
         // ==========================================
         // 1. MOTORE AUDIO WEB AUDIO API
@@ -619,12 +482,12 @@
             if (audioEnabled) {
                 initAudio();
                 playSound('pop');
-                btn.className = "flex items-center gap-2 px-3.5 py-2 rounded-2xl font-display font-semibold text-xs sm:text-sm bg-indigo-100 hover:bg-indigo-200 text-indigo-800 transition-all active:scale-95 shadow-sm border border-indigo-200 cursor-pointer";
+                btn.className = "flex items-center gap-2 px-4 py-2.5 rounded-2xl font-display font-semibold text-sm bg-indigo-100 hover:bg-indigo-200 text-indigo-800 transition-all active:scale-95 shadow-sm border border-indigo-200";
                 icon.setAttribute('data-lucide', 'volume-2');
                 label.textContent = "Suoni ON";
                 showToast("Effetti sonori attivati! 🔊", "info");
             } else {
-                btn.className = "flex items-center gap-2 px-3.5 py-2 rounded-2xl font-display font-semibold text-xs sm:text-sm bg-slate-200 hover:bg-slate-300 text-slate-600 transition-all active:scale-95 shadow-sm border border-slate-300 cursor-pointer";
+                btn.className = "flex items-center gap-2 px-4 py-2.5 rounded-2xl font-display font-semibold text-sm bg-slate-200 hover:bg-slate-300 text-slate-600 transition-all active:scale-95 shadow-sm border border-slate-300";
                 icon.setAttribute('data-lucide', 'volume-x');
                 label.textContent = "Suoni OFF";
             }
@@ -708,6 +571,21 @@
                     osc.start(now);
                     osc.stop(now + 0.3);
                 }
+                else if (type === 'delete') {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(440, now);
+                    osc.frequency.exponentialRampToValueAtTime(190, now + 0.18);
+
+                    gain.gain.setValueAtTime(0.13, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.2);
+                }
                 else if (type === 'magic') {
                     [880, 1108.73, 1318.51, 1760].forEach((f, i) => {
                         const osc = audioCtx.createOscillator();
@@ -728,12 +606,9 @@
         }
 
         // ==========================================
-        // 2. CONFIGURAZIONE GOOGLE SHEETS & STATO
+        // 2. STATO DELL'APPLICAZIONE & LINK GOOGLE
         // ==========================================
         const GOOGLE_SHEETS_URL = 'https://script.google.com/macros/s/AKfycbwP2ZDYo5T3s3wMgRXa_pVuJMj1DaqWVwYbcIoPJnrFxY6Ge_1WeqkeGHPOA1at-l4/exec';
-        const SPREADSHEET_ID = '1lqfs9qX5MIb6Y81WlK3Cs64ByI60w99WuMh0H5syqI0';
-        const DATA_SHEET_NAME = 'Archivio Dati';
-        const RISK_THRESHOLD = 3.0; // Soglia margine muro-rugiada come nel tuo foglio
 
         let state = {
             tempCenter: 21.4,
@@ -744,49 +619,9 @@
         };
 
         let currentWeatherKey = '';
-        let archiveRecords = [];
-        let dataLoadedOnce = false;
-        let chartInstances = {
-            temp: null,
-            margin: null,
-            humidity: null
-        };
 
         // ==========================================
-        // 3. NAVIGAZIONE TRA LE 2 PAGINE
-        // ==========================================
-        function switchPage(pageName) {
-            playSound('pop');
-            const pageInput = document.getElementById('page-input');
-            const pageCharts = document.getElementById('page-charts');
-            const tabInput = document.getElementById('nav-tab-input');
-            const tabCharts = document.getElementById('nav-tab-charts');
-
-            const activeClass = "flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl font-display font-bold text-xs sm:text-sm bg-white text-indigo-700 shadow-sm transition-all cursor-pointer";
-            const inactiveClass = "flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl font-display font-bold text-xs sm:text-sm text-slate-600 hover:text-slate-900 transition-all cursor-pointer";
-
-            if (pageName === 'charts') {
-                pageInput.classList.add('hidden');
-                pageCharts.classList.remove('hidden');
-                tabCharts.className = activeClass;
-                tabInput.className = inactiveClass;
-
-                if (!dataLoadedOnce) {
-                    loadSheetData(false);
-                } else {
-                    renderDashboard();
-                }
-            } else {
-                pageCharts.classList.add('hidden');
-                pageInput.classList.remove('hidden');
-                tabInput.className = activeClass;
-                tabCharts.className = inactiveClass;
-            }
-            lucide.createIcons();
-        }
-
-        // ==========================================
-        // 4. HELPER NUMERICI & FORMATTAZIONE ITALIANA
+        // 3. HELPER NUMERICI & FORMATTAZIONE ITALIANA
         // ==========================================
         function formatItalianNumber(num, decimals = 1) {
             if (num === null || num === undefined || isNaN(num)) return '';
@@ -808,6 +643,7 @@
             return state.isOutdoor ? { min: -5, max: 40 } : { min: 10, max: 30 };
         }
 
+        // Formula di Magnus-Tetens per il Punto di Rugiada
         function calculateDewPoint(tempC, relHumidity) {
             const a = 17.27;
             const b = 237.7;
@@ -818,7 +654,7 @@
         }
 
         // ==========================================
-        // 5. POPOLAMENTO TENDINE & SINCRONIZZAZIONE INPUT
+        // 4. POPOLAMENTO TENDINE & SINCRONIZZAZIONE INPUT
         // ==========================================
         function populateDropdowns() {
             const range = getTempRange();
@@ -1089,7 +925,7 @@
         }
 
         // ==========================================
-        // 6. STAZIONE METEO DINAMICA & ANIMAZIONI SVG
+        // 5. STAZIONE METEO DINAMICA & ANIMAZIONI SVG
         // ==========================================
         function getWeatherSVG(themeKey) {
             if (themeKey === 'condensation') {
@@ -1157,14 +993,16 @@
             let subtitle = isOutdoor ? 'Condizioni esterne equilibrate e piacevoli.' : 'Equilibrio termico e igrometrico ottimale.';
             let cardGradient = 'from-emerald-500 via-teal-500 to-cyan-600';
             let bodyGradient = 'from-sky-400 via-cyan-300 to-emerald-300';
+            let tableBadge = 'bg-emerald-100 text-emerald-800 border-emerald-200';
 
-            if (hasWall && wallMargin <= 3.0) {
+            if (hasWall && wallMargin <= 1.5) {
                 key = 'condensation';
                 label = wallMargin <= 0 ? 'Allarme Condensa!' : 'Rischio Condensa';
                 emoji = '💧';
                 subtitle = 'Parete troppo fredda rispetto all’umidità dell’aria!';
                 cardGradient = 'from-blue-700 via-indigo-700 to-slate-800';
                 bodyGradient = 'from-slate-500 via-blue-400 to-indigo-400';
+                tableBadge = 'bg-rose-100 text-rose-800 border-rose-200';
             } else if (tempCenter < (isOutdoor ? 10 : 18)) {
                 key = 'cold';
                 label = isOutdoor ? 'Clima Esterno Freddo' : 'Ambiente Fresco / Freddo';
@@ -1172,6 +1010,7 @@
                 subtitle = isOutdoor ? 'Temperatura esterna rigida.' : 'Temperatura interna sotto la soglia di comfort.';
                 cardGradient = 'from-cyan-600 via-blue-600 to-indigo-700';
                 bodyGradient = 'from-blue-300 via-sky-300 to-indigo-300';
+                tableBadge = 'bg-sky-100 text-sky-800 border-sky-200';
             } else if (tempCenter > (isOutdoor ? 28 : 25.5)) {
                 key = 'hot';
                 label = isOutdoor ? 'Esterno Caldo / Soleggiato' : 'Ambiente Caldo';
@@ -1179,6 +1018,7 @@
                 subtitle = 'Temperatura elevata, consigliata ventilazione.';
                 cardGradient = 'from-orange-500 via-amber-500 to-rose-500';
                 bodyGradient = 'from-amber-300 via-orange-300 to-rose-300';
+                tableBadge = 'bg-amber-100 text-amber-800 border-amber-200';
             } else if (humidity > 65) {
                 key = 'humid';
                 label = 'Aria Umida';
@@ -1186,6 +1026,7 @@
                 subtitle = 'Umidità relativa alta: arieggia per evitare ristagni.';
                 cardGradient = 'from-teal-600 via-cyan-600 to-blue-600';
                 bodyGradient = 'from-teal-300 via-cyan-300 to-sky-400';
+                tableBadge = 'bg-cyan-100 text-cyan-800 border-cyan-200';
             } else if (humidity < 35) {
                 key = 'dry';
                 label = 'Aria Secca';
@@ -1193,6 +1034,7 @@
                 subtitle = 'Umidità bassa, utile umidificare leggermente.';
                 cardGradient = 'from-amber-500 via-yellow-500 to-orange-500';
                 bodyGradient = 'from-yellow-200 via-amber-200 to-orange-300';
+                tableBadge = 'bg-yellow-100 text-yellow-800 border-yellow-200';
             }
 
             return {
@@ -1202,6 +1044,7 @@
                 subtitle,
                 cardGradient,
                 bodyGradient,
+                tableBadge,
                 dewPoint,
                 hasWall,
                 wallMargin,
@@ -1242,6 +1085,7 @@
                 diffValEl.textContent = 'Esterno';
             }
 
+            // Aggiorna colori e icona solo se cambia lo stato meteo
             if (currentWeatherKey !== analysis.key) {
                 if (analysis.key === 'condensation' && currentWeatherKey !== '') {
                     playSound('alert_condensation');
@@ -1252,6 +1096,7 @@
                 document.getElementById('weather-svg-container').innerHTML = getWeatherSVG(analysis.key);
             }
 
+            // Aggiorna box analisi condensa/rugiada
             const alertBox = document.getElementById('condensation-alert-box');
             const alertIcon = document.getElementById('condensation-icon');
             const alertTitle = document.getElementById('condensation-status-title');
@@ -1273,14 +1118,14 @@
                 alertTitle.textContent = "Condensa attiva sulla parete!";
                 alertDesc.className = "text-rose-800";
                 alertDesc.textContent = `Il muro (${formatItalianNumber(state.tempWall)}°C) è sotto il punto di rugiada (${formatItalianNumber(analysis.dewPoint)}°C). Alto rischio muffa!`;
-            } else if (analysis.wallMargin <= 3.0) {
+            } else if (analysis.wallMargin <= 1.5) {
                 alertBox.className = "rounded-xl p-3 bg-amber-50 border border-amber-300 flex items-start gap-2.5 transition-colors";
                 alertIcon.setAttribute('data-lucide', 'alert-circle');
                 alertIcon.className = "w-5 h-5 text-amber-600 shrink-0 mt-0.5";
                 alertTitle.className = "block font-bold text-amber-900 text-sm";
-                alertTitle.textContent = "Attenzione: margine sotto 3,0°C";
+                alertTitle.textContent = "Attenzione: margine ridotto";
                 alertDesc.className = "text-amber-800";
-                alertDesc.textContent = `La parete dista +${formatItalianNumber(analysis.wallMargin)}°C dal punto di rugiada (${formatItalianNumber(analysis.dewPoint)}°C).`;
+                alertDesc.textContent = `La parete dista solo +${formatItalianNumber(analysis.wallMargin)}°C dal punto di rugiada (${formatItalianNumber(analysis.dewPoint)}°C).`;
             } else {
                 alertBox.className = "rounded-xl p-3 bg-emerald-50 border border-emerald-200 flex items-start gap-2.5 transition-colors";
                 alertIcon.setAttribute('data-lucide', 'shield-check');
@@ -1295,7 +1140,7 @@
         }
 
         // ==========================================
-        // 7. INVIO DIRETTO A GOOGLE SHEETS ("Archivio Dati")
+        // 6. INVIO DIRETTO A GOOGLE SHEETS ("Archivio Dati")
         // ==========================================
         async function sendPayloadToGoogleSheets(recordObj) {
             try {
@@ -1374,405 +1219,57 @@
             if (sent) {
                 playSound('save');
                 showToast(`Inviato ad "Archivio Dati": ${roomName} (${formatItalianNumber(state.tempCenter)}°C, ${state.humidity}%) ☁️✅`, "success");
-                // Forza il ricaricamento la prossima volta che si apre la scheda grafici
-                dataLoadedOnce = false;
             } else {
                 playSound('alert_condensation');
                 showToast("Errore di rete durante l'invio a Google Fogli.", "error");
             }
         }
 
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
         // ==========================================
-        // 8. LETTURA DATI DA GOOGLE SHEETS & GRAFICI
+        // 7. NOTIFICHE TOAST
         // ==========================================
-        function parseGvizDate(cell) {
-            if (!cell) return { label: '', timestamp: 0 };
-            const rawVal = cell.v;
-            const formatted = cell.f;
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
 
-            // Formato loadSheetData Date(YYYY,M,D) (mese 0-indexed)
-            if (typeof rawVal === 'string' && rawVal.startsWith('Date(')) {
-                const parts = rawVal.replace('Date(', '').replace(')', '').split(',').map(Number);
-                const d = new Date(parts[0], parts[1], parts[2]);
-                const dd = String(d.getDate()).padStart(2, '0');
-                const mm = String(d.getMonth() + 1).padStart(2, '0');
-                const yyyy = d.getFullYear();
-                return { label: formatted || `${dd}/${mm}/${yyyy}`, timestamp: d.getTime() };
-            }
-
-            // Formato testo DD/MM/YYYY o YYYY-MM-DD
-            const str = String(formatted || rawVal || '').trim();
-            if (/^\d{2}\/\d{2}\/\d{4}$/.test(str)) {
-                const [dd, mm, yyyy] = str.split('/').map(Number);
-                return { label: str, timestamp: new Date(yyyy, mm - 1, dd).getTime() };
-            }
-            if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
-                const [yyyy, mm, dd] = str.slice(0, 10).split('-').map(Number);
-                return {
-                    label: `${String(dd).padStart(2, '0')}/${String(mm).padStart(2, '0')}/${yyyy}`,
-                    timestamp: new Date(yyyy, mm - 1, dd).getTime()
-                };
-            }
-            return { label: str, timestamp: 0 };
-        }
-
-        function parseSheetNumber(cell) {
-            if (!cell || cell.v === null || cell.v === undefined) return null;
-            if (typeof cell.v === 'number') return cell.v;
-            const cleaned = String(cell.v).replace(',', '.').replace(/[^\d.-]/g, '');
-            const num = parseFloat(cleaned);
-            return isNaN(num) ? null : num;
-        }
-
-        async function loadSheetData(manualRefresh = false) {
-            const banner = document.getElementById('charts-status-banner');
-            const overviewGrid = document.getElementById('rooms-overview-grid');
-            const chartsGrid = document.getElementById('charts-grid-container');
-            const refreshBtn = document.getElementById('refresh-charts-btn');
-
-            if (manualRefresh) playSound('pop');
-
-            refreshBtn.disabled = true;
-            banner.classList.remove('hidden');
-            banner.innerHTML = `
-                <div class="flex flex-col items-center justify-center py-6 gap-2 text-indigo-700">
-                    <i data-lucide="loader-2" class="w-8 h-8 animate-spin"></i>
-                    <p class="font-display font-bold text-base">Caricamento rilevazioni dal Foglio Google...</p>
-                </div>
-            `;
-            lucide.createIcons();
-
-            try {
-                // Leggiamo dalla riga 3 in poi (dove ci sono intestazioni e dati)
-                const gvizUrl = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(DATA_SHEET_NAME)}&range=A3:I500&t=${Date.now()}`;
-                const response = await fetch(gvizUrl);
-                if (!response.ok) throw new Error('Risposta non valida');
-
-                const text = await response.text();
-                const jsonMatch = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);/);
-                if (!jsonMatch) throw new Error('Formato risposta non riconosciuto');
-
-                const data = JSON.parse(jsonMatch[1]);
-                const rows = data.table?.rows || [];
-
-                const parsed = [];
-                rows.forEach((row, idx) => {
-                    const c = row.c || [];
-                    const roomName = c[1]?.v ? String(c[1].v).trim() : '';
-                    if (!roomName || roomName === 'Stanza') return;
-
-                    const dateInfo = parseGvizDate(c[0]);
-                    const tempCenter = parseSheetNumber(c[2]);
-                    const humidity = parseSheetNumber(c[3]);
-                    const tempWall = parseSheetNumber(c[4]);
-                    let dewPoint = parseSheetNumber(c[5]);
-                    let margin = parseSheetNumber(c[6]);
-
-                    if (tempCenter === null || humidity === null) return;
-
-                    if (dewPoint === null) {
-                        dewPoint = calculateDewPoint(tempCenter, humidity);
-                    }
-                    if (margin === null && tempWall !== null) {
-                        margin = Math.round((tempWall - dewPoint) * 100) / 100;
-                    }
-
-                    parsed.push({
-                        index: idx,
-                        dateLabel: dateInfo.label,
-                        timestamp: dateInfo.timestamp,
-                        room: roomName,
-                        tempCenter,
-                        humidity,
-                        tempWall,
-                        dewPoint,
-                        margin
-                    });
-                });
-
-                // Ordina cronologicamente mantenendo l'ordine di inserimento a parità di data
-                parsed.sort((a, b) => (a.timestamp - b.timestamp) || (a.index - b.index));
-
-                archiveRecords = parsed;
-                dataLoadedOnce = true;
-
-                if (archiveRecords.length === 0) {
-                    overviewGrid.classList.add('hidden');
-                    chartsGrid.classList.add('hidden');
-                    banner.innerHTML = `
-                        <p class="font-display font-bold text-slate-700 text-lg">Nessuna rilevazione trovata in "Archivio Dati".</p>
-                        <p class="text-xs text-slate-500 mt-1">Inserisci la prima rilevazione nella scheda accanto!</p>
-                    `;
-                } else {
-                    banner.classList.add('hidden');
-                    overviewGrid.classList.remove('hidden');
-                    chartsGrid.classList.remove('hidden');
-
-                    populateRoomFilterDropdown();
-                    renderDashboard();
-
-                    const nowStr = new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
-                    document.getElementById('charts-last-update').textContent =
-                        `${archiveRecords.length} rilevazioni caricate da "Archivio Dati" • Aggiornato alle ${nowStr}`;
-                    if (manualRefresh) {
-                        showToast(`Grafici aggiornati (${archiveRecords.length} rilevazioni) 📊`, "success");
-                    }
-                }
-            } catch (err) {
-                console.error("Errore lettura Google Sheets:", err);
-                overviewGrid.classList.add('hidden');
-                chartsGrid.classList.add('hidden');
-                banner.classList.remove('hidden');
-                banner.innerHTML = `
-                    <div class="max-w-lg mx-auto text-left bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 text-amber-900">
-                        <h4 class="font-display font-bold text-base flex items-center gap-2 mb-1">
-                            <i data-lucide="lock" class="w-5 h-5 text-amber-600"></i>
-                            Attiva la lettura pubblica del Foglio Google
-                        </h4>
-                        <p class="text-xs leading-relaxed mb-2">
-                            Per mostrare i grafici su GitHub, il foglio <strong>Umidità</strong> deve essere visibile in sola lettura:
-                        </p>
-                        <ol class="text-xs list-decimal list-inside space-y-1 font-medium">
-                            <li>Apri il tuo Foglio Google e clicca su <strong>Condividi</strong> (in alto a destra).</li>
-                            <li>Sotto <em>Accesso generale</em> scegli <strong>Chiunque abbia il link</strong> → <strong>Visualizzatore</strong>.</li>
-                            <li>Torna qui e clicca su <strong>Aggiorna</strong>.</li>
-                        </ol>
-                    </div>
-                `;
-                lucide.createIcons();
-            } finally {
-                refreshBtn.disabled = false;
-            }
-        }
-
-        function populateRoomFilterDropdown() {
-            const select = document.getElementById('chart-room-filter');
-            const previousVal = select.value;
-            const rooms = [...new Set(archiveRecords.map(r => r.room))].sort();
-
-            select.innerHTML = '<option value="ALL">🏠 Tutte le stanze (Confronto)</option>';
-            rooms.forEach(room => {
-                const opt = document.createElement('option');
-                opt.value = room;
-                opt.textContent = `${getRoomEmoji(room)} ${room}`;
-                select.appendChild(opt);
-            });
-
-            if (rooms.includes(previousVal)) {
-                select.value = previousVal;
-            }
-        }
-
-        function getRoomEmoji(roomName) {
-            const lower = roomName.toLowerCase();
-            if (lower.includes('cameretta')) return '🧸';
-            if (lower.includes('bagno sotto')) return '🚿';
-            if (lower.includes('bagno sopra')) return '🛁';
-            if (lower.includes('bagno')) return '🚿';
-            if (lower.includes('cucina')) return '🍳';
-            if (lower.includes('salotto') || lower.includes('soggiorno')) return '🛋️';
-            if (lower.includes('matrimoniale') || lower.includes('camera')) return '🛏️';
-            if (lower.includes('esterno')) return '🌳';
-            return '🏠';
-        }
-
-        const ROOM_COLORS = [
-            '#6366f1', // Indigo
-            '#f97316', // Orange
-            '#06b6d4', // Cyan
-            '#ec4899', // Pink
-            '#10b981', // Emerald
-            '#8b5cf6', // Violet
-            '#eab308', // Yellow
-            '#ef4444'  // Red
-        ];
-
-        function selectRoomCard(roomName) {
-            playSound('pop');
-            const select = document.getElementById('chart-room-filter');
-            select.value = (select.value === roomName) ? 'ALL' : roomName;
-            renderDashboard();
-        }
-
-        function renderDashboard() {
-            if (archiveRecords.length === 0) return;
-
-            const selectedRoom = document.getElementById('chart-room-filter').value;
-            const periodLimit = document.getElementById('chart-period-filter').value;
-
-            renderRoomSummaryCards(selectedRoom);
-            renderCharts(selectedRoom, periodLimit);
-            lucide.createIcons();
-        }
-
-        // Schede riassuntive per ogni stanza (situazione ultima rilevazione + margine minimo)
-        function renderRoomSummaryCards(selectedRoom) {
-            const grid = document.getElementById('rooms-overview-grid');
-            const roomsMap = new Map();
-
-            archiveRecords.forEach(rec => {
-                if (!roomsMap.has(rec.room)) {
-                    roomsMap.set(rec.room, []);
-                }
-                roomsMap.get(rec.room).push(rec);
-            });
-
-            let html = '';
-            roomsMap.forEach((records, roomName) => {
-                const last = records[records.length - 1];
-                const isSelected = selectedRoom === roomName;
-
-                let statusBadge = '';
-                let borderStyle = isSelected
-                    ? 'border-indigo-500 ring-4 ring-indigo-300/60 bg-white'
-                    : 'border-white/80 hover:border-indigo-300 bg-white/85';
-
-                if (last.margin === null) {
-                    statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-800">🌳 Esterno</span>`;
-                } else if (last.margin <= 0) {
-                    statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">🚨 Condensa!</span>`;
-                    if (!isSelected) borderStyle = 'border-rose-300 bg-rose-50/80 hover:border-rose-500';
-                } else if (last.margin <= RISK_THRESHOLD) {
-                    statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">⚠️ Rischio (${formatItalianNumber(last.margin)}°)</span>`;
-                    if (!isSelected) borderStyle = 'border-amber-300 bg-amber-50/70 hover:border-amber-500';
-                } else {
-                    statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">✅ Sicuro (+${formatItalianNumber(last.margin)}°)</span>`;
-                }
-
-                html += `
-                <div onclick="selectRoomCard('${escapeHTML(roomName)}')"
-                    class="rounded-2xl p-4 border-2 shadow-md transition-all cursor-pointer select-none ${borderStyle}">
-                    <div class="flex items-center justify-between gap-2 mb-2.5">
-                        <div class="font-display font-bold text-base text-slate-800 flex items-center gap-1.5">
-                            <span>${getRoomEmoji(roomName)}</span>
-                            <span>${escapeHTML(roomName)}</span>
-                        </div>
-                        ${statusBadge}
-                    </div>
-
-                    <div class="grid grid-cols-4 gap-1.5 text-center bg-slate-100/80 rounded-xl p-2">
-                        <div>
-                            <span class="block text-[10px] font-bold text-slate-400 uppercase">Aria</span>
-                            <span class="font-display font-bold text-sm text-orange-600">${formatItalianNumber(last.tempCenter)}°</span>
-                        </div>
-                        <div>
-                            <span class="block text-[10px] font-bold text-slate-400 uppercase">Umidità</span>
-                            <span class="font-display font-bold text-sm text-cyan-600">${formatItalianNumber(last.humidity, 0)}%</span>
-                        </div>
-                        <div>
-                            <span class="block text-[10px] font-bold text-slate-400 uppercase">Muro</span>
-                            <span class="font-display font-bold text-sm text-indigo-600">${last.tempWall !== null ? formatItalianNumber(last.tempWall) + '°' : 'N/D'}</span>
-                        </div>
-                        <div>
-                            <span class="block text-[10px] font-bold text-slate-400 uppercase">Rugiada</span>
-                            <span class="font-display font-bold text-sm text-slate-700">${formatItalianNumber(last.dewPoint)}°</span>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center justify-between text-[11px] text-slate-500 font-medium mt-2 px-0.5">
-                        <span>Ultima: <strong>${escapeHTML(last.dateLabel)}</strong></span>
-                        <span>${records.length} rilevazioni</span>
-                    </div>
-                </div>`;
-            });
-
-            grid.innerHTML = html;
-        }
-
-        function destroyChartIfExists(key) {
-            if (chartInstances[key]) {
-                chartInstances[key].destroy();
-                chartInstances[key] = null;
-            }
-        }
-
-        function renderCharts(selectedRoom, periodLimit) {
-            destroyChartIfExists('temp');
-            destroyChartIfExists('margin');
-            destroyChartIfExists('humidity');
-
-            const ctxTemp = document.getElementById('canvas-temp-chart').getContext('2d');
-            const ctxMargin = document.getElementById('canvas-margin-chart').getContext('2d');
-            const ctxHumidity = document.getElementById('canvas-humidity-chart').getContext('2d');
-
-            const commonOptions = {
-                responsive: true,
-                maintainAspectRatio: false,
-                interaction: { mode: 'index', intersect: false },
-                plugins: {
-                    legend: {
-                        position: 'top',
-                        labels: { usePointStyle: true, boxWidth: 8, font: { family: 'Plus Jakarta Sans', weight: '600', size: 11 } }
-                    }
-                },
-                scales: {
-                    x: { grid: { display: false }, ticks: { font: { size: 10 }, maxRotation: 45 } },
-                    y: { grid: { color: 'rgba(148, 163, 184, 0.18)' }, ticks: { font: { size: 11 } } }
-                }
+            const colors = {
+                success: 'bg-emerald-600 text-white border-emerald-400',
+                warning: 'bg-amber-500 text-white border-amber-300',
+                error: 'bg-rose-600 text-white border-rose-400',
+                info: 'bg-slate-800 text-white border-slate-600'
             };
 
-            if (selectedRoom !== 'ALL') {
-                // =========================================================
-                // MODALITÀ STANZA SINGOLA: Dettaglio completo Aria/Muro/Rugiada
-                // =========================================================
-                let roomData = archiveRecords.filter(r => r.room === selectedRoom);
-                if (periodLimit !== 'ALL') {
-                    roomData = roomData.slice(-parseInt(periodLimit, 10));
-                }
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border font-semibold text-xs sm:text-sm flex items-center justify-between gap-3 animate-pop-in ${colors[type] || colors.info}`;
+            toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
+            container.appendChild(toast);
 
-                const labels = roomData.map(r => r.dateLabel);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 260);
+            }, 3400);
+        }
 
-                document.getElementById('chart-temp-title').textContent =
-                    `🌡️ ${selectedRoom}: Temp. Centro vs Temp. Muro vs Rugiada (°C)`;
-                document.getElementById('chart-temp-subtitle').textContent =
-                    `Se la linea blu (Muro) tocca la linea tratteggiata (Rugiada), si forma condensa`;
-
-                chartInstances.temp = new Chart(ctxTemp, {
-                    type: 'line',
-                    data: {
-                        labels,
-                        datasets: [
-                            {
-                                label: 'Temp. Centro (°C)',
-                                data: roomData.map(r => r.tempCenter),
-                                borderColor: '#f97316',
-                                backgroundColor: 'rgba(249, 115, 22, 0.12)',
-                                borderWidth: 3,
-                                tension: 0.3,
-                                pointRadius: 4
-                            },
-                            {
-                                label: 'Temp. Muro (°C)',
-                                data: roomData.map(r => r.tempWall),
-                                borderColor: '#4f46e5',
-                                backgroundColor: 'rgba(79, 70, 229, 0.12)',
-                                borderWidth: 3,
-                                tension: 0.3,
-                                pointRadius: 4,
-                                spanGaps: true
-                            },
-                            {
-                                label: 'Punto di Rugiada (°C)',
-                                data: roomData.map(r => r.dewPoint),
-                                borderColor: '#06b6d4',
-                                borderDash: [6, 5],
-                                borderWidth: 2.5,
-                                tension: 0.3,
-                                pointRadius: 3
-                            }
-                        ]
-                    },
-                    options: commonOptions
-                });
-
-                // Grafico 2: Margine Muro - Rugiada + Linea Soglia 3,0 °C
-                chartInstances.margin = new Chart(ctxMargin, {
-                    type: 'line',
-                    data: {
-                        labels,
-                        datasets: [
-                            {
-                                label: 'Margine Muro - Rugiada (°C)',
-                                data: roomData.map(r => r.margin),
-                                borderColor: '#10b981',
-                                backgroundColor: 'rgba
+        // ==========================================
+        // 8. INIZIALIZZAZIONE AL CARICAMENTO PAGINA
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            setTodayDate();
+            populateDropdowns();
+            syncInputsFromState();
+            updateWeatherStation();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>

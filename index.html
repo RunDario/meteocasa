@@ -1390,7 +1390,7 @@
             const rawVal = cell.v;
             const formatted = cell.f;
 
-            // Formato GViz Date(YYYY,M,D) (mese 0-indexed)
+            // Formato loadSheetData Date(YYYY,M,D) (mese 0-indexed)
             if (typeof rawVal === 'string' && rawVal.startsWith('Date(')) {
                 const parts = rawVal.replace('Date(', '').replace(')', '').split(',').map(Number);
                 const d = new Date(parts[0], parts[1], parts[2]);
